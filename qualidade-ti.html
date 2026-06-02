@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Qualidade em TI: Como KPIs, UX, Governança, Mapeamento de Processos e Melhoria Contínua trabalham juntos para elevar a eficiência operacional.">
+<meta name="keywords" content="Qualidade em TI, QA, KPIs, UX, Processos, Governança, Melhoria Contínua, ITIL, COBIT, BPM">
+<title>QA Strategy — Qualidade em TI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #07090f;
+    --bg2: #0d1017;
+    --bg3: #111520;
+    --bg4: #181d2c;
+    --surface: #1a2035;
+    --surface2: #1f2640;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8ecf5;
+    --text2: #9ba4bc;
+    --text3: #5f6880;
+    --accent: #4f8ef7;
+    --accent2: #7b6eff;
+    --accent3: #00d4aa;
+    --accent4: #ff6b6b;
+    --accent5: #f5a623;
+    --accent-glow: rgba(79,142,247,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  [data-theme="light"] {
+    --bg: #f5f6fa;
+    --bg2: #eef0f8;
+    --bg3: #e8eaf4;
+    --bg4: #dce0f0;
+    --surface: #ffffff;
+    --surface2: #f0f2ff;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.14);
+    --text: #111827;
+    --text2: #374151;
+    --text3: #6b7280;
+    --accent-glow: rgba(79,142,247,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(7,9,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+    transition: background var(--transition);
+  }
+  [data-theme="light"] nav { background: rgba(245,246,250,0.9); }
+
+  .nav-logo {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    transition: color var(--transition);
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+  .btn-theme {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    transition: all var(--transition);
+  }
+  .btn-theme:hover { background: var(--surface2); color: var(--text); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 24px rgba(79,142,247,0.3);
+  }
+  .btn-primary:hover {
+    background: #6b9ff8;
+    box-shadow: 0 0 32px rgba(79,142,247,0.45);
+    transform: translateY(-2px);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-outline:hover { background: var(--surface); color: var(--text); }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 100px 2rem; }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.2);
+    padding: 6px 14px; border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.2; }
+  h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 700; }
+  h3 { font-size: 1.4rem; font-weight: 600; }
+  h4 { font-size: 1.1rem; font-weight: 600; }
+
+  .text-gradient {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-gradient-green {
+    background: linear-gradient(135deg, var(--accent3), #00b894);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .lead {
+    font-size: 1.15rem; color: var(--text2);
+    max-width: 700px;
+    line-height: 1.8;
+    margin-top: 1rem;
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 120px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 70%);
+    top: -100px; right: -200px;
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(123,110,255,0.06) 0%, transparent 70%);
+    bottom: 0; left: -100px;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 3rem;
+  }
+
+  .hero-text { max-width: 820px; }
+  .hero-text .lead { margin: 1rem auto 0; }
+  .hero-stats { justify-content: center; }
+
+  .hero-visual {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    justify-content: center;
+  }
+  .hero-visual svg { width: 100%; max-width: 700px; }
+
+  @media (max-width: 640px) {
+    .hero-visual { max-width: 100%; }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 500;
+    color: var(--accent3);
+    background: rgba(0,212,170,0.08);
+    border: 1px solid rgba(0,212,170,0.2);
+    padding: 6px 14px; border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title { margin-bottom: 1.5rem; }
+
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 2.5rem; }
+
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .hero-stat-num {
+    font-family: var(--font-head);
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--accent);
+  }
+  .hero-stat-label { font-size: 0.8rem; color: var(--text3); margin-top: 2px; }
+
+  /* Hero SVG Illustration */
+  .hero-visual {
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .hero-visual svg { width: 100%; max-width: 520px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: all var(--transition);
+  }
+  .card:hover {
+    border-color: var(--border2);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+    font-size: 1.5rem;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    section { padding: 60px 1.25rem; }
+  }
+
+  /* ─── SECTION TITLE ─── */
+  .section-header { margin-bottom: 4rem; }
+  .section-header .lead { margin-top: 1rem; }
+
+  /* ─── QA VS QC TABLE ─── */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .comparison-table th {
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-family: var(--font-head);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border2);
+  }
+  .comparison-table th:first-child { color: var(--accent); }
+  .comparison-table th:nth-child(2) { color: var(--accent2); }
+  .comparison-table td {
+    padding: 1rem 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table tr:hover td { background: var(--bg2); }
+  .comparison-table td:first-child { color: var(--text); }
+
+  /* ─── PILLARS ─── */
+  .pillar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition);
+  }
+  .pillar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .pillar-card.p1::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .pillar-card.p2::before { background: linear-gradient(90deg, var(--accent3), #00b894); }
+  .pillar-card.p3::before { background: linear-gradient(90deg, var(--accent4), #ff8c94); }
+  .pillar-card.p4::before { background: linear-gradient(90deg, var(--accent5), #f6c144); }
+  .pillar-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+
+  .pillar-num {
+    font-family: var(--font-head);
+    font-size: 3rem; font-weight: 800;
+    opacity: 0.08;
+    position: absolute; top: 1.5rem; right: 2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .pillar-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 12px;
+    border-radius: 100px; margin-bottom: 1.25rem;
+  }
+  .pillar-tag.t1 { color: var(--accent); background: rgba(79,142,247,0.1); }
+  .pillar-tag.t2 { color: var(--accent3); background: rgba(0,212,170,0.1); }
+  .pillar-tag.t3 { color: var(--accent4); background: rgba(255,107,107,0.1); }
+  .pillar-tag.t4 { color: var(--accent5); background: rgba(245,166,35,0.1); }
+
+  .pillar-items {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-top: 1.5rem;
+  }
+  .pillar-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.9rem; color: var(--text2);
+    padding: 10px 14px;
+    background: var(--bg2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all var(--transition);
+  }
+  .pillar-item:hover { border-color: var(--border2); background: var(--surface2); color: var(--text); }
+  .pillar-item-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  /* ─── KPI TABLE ─── */
+  .kpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .kpi-table th {
+    background: var(--surface);
+    padding: 14px 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .kpi-table td {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    color: var(--text2);
+    border-top: 1px solid var(--border);
+  }
+  .kpi-table tr:hover td { background: var(--bg2); }
+  .kpi-name { font-weight: 600; color: var(--text); }
+  .kpi-badge {
+    display: inline-flex; padding: 3px 10px;
+    border-radius: 100px; font-size: 0.7rem; font-weight: 600;
+  }
+  .badge-dev { color: var(--accent); background: rgba(79,142,247,0.1); }
+  .badge-ops { color: var(--accent3); background: rgba(0,212,170,0.1); }
+  .badge-biz { color: var(--accent5); background: rgba(245,166,35,0.1); }
+  .badge-ux { color: var(--accent4); background: rgba(255,107,107,0.1); }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-container {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0;
+  }
+  .flow-step {
+    display: flex; align-items: center; gap: 1.5rem;
+    width: 100%; max-width: 700px;
+    padding: 1.25rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: all var(--transition);
+    cursor: default;
+  }
+  .flow-step:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    box-shadow: 0 0 20px rgba(79,142,247,0.1);
+  }
+  .flow-connector {
+    width: 2px; height: 32px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    opacity: 0.4;
+  }
+  .flow-step-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .flow-step-content h4 { font-size: 1rem; margin-bottom: 4px; }
+  .flow-step-content p { font-size: 0.85rem; color: var(--text2); line-height: 1.5; }
+
+  /* ─── DASHBOARD ─── */
+  #dashboard { background: var(--bg2); }
+
+  .metric-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+  @media (max-width: 900px) { .metric-cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .metric-cards { grid-template-columns: 1fr; } }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .metric-card.m-blue::after { background: var(--accent); }
+  .metric-card.m-green::after { background: var(--accent3); }
+  .metric-card.m-purple::after { background: var(--accent2); }
+  .metric-card.m-red::after { background: var(--accent4); }
+  .metric-card.m-yellow::after { background: var(--accent5); }
+  .metric-card.m-teal::after { background: #00cec9; }
+
+  .metric-label { font-size: 0.75rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .metric-value { font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .metric-delta { font-size: 0.75rem; margin-top: 6px; }
+  .delta-up { color: var(--accent3); }
+  .delta-down { color: var(--accent4); }
+
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+  }
+  .chart-title { font-family: var(--font-head); font-size: 0.95rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .charts-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; }
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+
+  /* ─── ROADMAP ─── */
+  .roadmap {
+    position: relative;
+    display: flex; flex-direction: column; gap: 0;
+    padding-left: 3rem;
+  }
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 20px; bottom: 20px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+    opacity: 0.3;
+  }
+  .roadmap-item {
+    position: relative;
+    padding: 0 0 2.5rem 2rem;
+  }
+  .roadmap-dot {
+    position: absolute;
+    left: -2.15rem; top: 4px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 0.75rem; font-weight: 700;
+    border: 2px solid var(--bg);
+  }
+  .roadmap-item:nth-child(1) .roadmap-dot { background: var(--accent); color: #fff; }
+  .roadmap-item:nth-child(2) .roadmap-dot { background: var(--accent2); color: #fff; }
+  .roadmap-item:nth-child(3) .roadmap-dot { background: var(--accent3); color: #fff; }
+  .roadmap-item:nth-child(4) .roadmap-dot { background: var(--accent5); color: #fff; }
+  .roadmap-item:nth-child(5) .roadmap-dot { background: var(--accent4); color: #fff; }
+
+  .roadmap-phase {
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text3); margin-bottom: 6px;
+  }
+  .roadmap-title { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+  .roadmap-desc { font-size: 0.9rem; color: var(--text2); line-height: 1.7; }
+  .roadmap-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .roadmap-tag {
+    font-size: 0.75rem; padding: 4px 12px;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  /* ─── USE CASES ─── */
+  .usecase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: all var(--transition);
+  }
+  .usecase-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+  .usecase-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .usecase-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+  .usecase-meta span {
+    display: block;
+    font-size: 0.75rem; color: var(--text3); margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .usecase-meta h4 { font-size: 1.05rem; }
+  .usecase-kpis { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; }
+  .usecase-kpi {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.85rem; padding: 8px 12px;
+    background: var(--bg2);
+    border-radius: 8px;
+  }
+  .usecase-kpi-label { color: var(--text2); }
+  .usecase-kpi-val { font-weight: 600; color: var(--accent3); font-family: var(--font-head); }
+
+  /* ─── GOVERNANCE ─── */
+  .framework-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 900px) { .framework-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .framework-grid { grid-template-columns: 1fr; } }
+
+  .framework-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: all var(--transition);
+  }
+  .framework-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .framework-name {
+    font-family: var(--font-head);
+    font-size: 1.5rem; font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .framework-full { font-size: 0.75rem; color: var(--text3); margin-bottom: 1rem; }
+  .framework-desc { font-size: 0.875rem; color: var(--text2); line-height: 1.6; }
+
+  /* ─── UX ─── */
+  .ux-insight {
+    background: var(--surface);
+    border-left: 3px solid var(--accent3);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .ux-insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent3); margin-bottom: 6px; font-weight: 600; }
+  .ux-insight p { font-size: 0.9rem; color: var(--text2); }
+
+  /* ─── CONCLUSION ─── */
+  #conclusion {
+    background: linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%);
+    text-align: center;
+  }
+  .conclusion-pillars {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+    margin: 3rem 0;
+  }
+  .conclusion-pill {
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-size: 0.9rem; font-weight: 500;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    transition: all var(--transition);
+  }
+  .conclusion-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-text { font-size: 0.85rem; color: var(--text3); }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── MOBILE NAV ─── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+  }
+
+  /* ─── PROCESS DIAGRAM ─── */
+  .process-diagram {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+    margin: 3rem 0;
+  }
+  @media (max-width: 900px) {
+    .process-diagram { grid-template-columns: repeat(2, 1fr); }
+  }
+  .process-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+    transition: all var(--transition);
+  }
+  .process-box:hover { background: var(--surface2); z-index: 1; }
+  .process-box-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+  .process-box h4 { font-size: 0.9rem; margin-bottom: 6px; }
+  .process-box p { font-size: 0.78rem; color: var(--text3); line-height: 1.5; }
+  .process-arrow {
+    position: absolute; right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    background: var(--accent);
+    clip-path: polygon(0 25%, 60% 25%, 60% 0, 100% 50%, 60% 100%, 60% 75%, 0 75%);
+    z-index: 2;
+    opacity: 0.5;
+  }
+
+  .tabset { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+  .tab-btn {
+    padding: 12px 24px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all var(--transition);
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── BANNER ─── */
+  .info-banner {
+    background: rgba(79,142,247,0.05);
+    border: 1px solid rgba(79,142,247,0.15);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+    margin: 2rem 0;
+  }
+  .info-banner-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .info-banner-text p { font-size: 0.9rem; color: var(--text2); line-height: 1.7; }
+  .info-banner-text strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav role="navigation" aria-label="Navegação principal">
+  <a href="#" class="nav-logo" style="gap: 0;">
+    <svg width="160" height="36" viewBox="0 0 200 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4"  y="26" width="8" height="14" rx="2" fill="#4f8ef7" opacity="0.4"/>
+      <rect x="15" y="18" width="8" height="22" rx="2" fill="#4f8ef7" opacity="0.65"/>
+      <rect x="26" y="8"  width="8" height="32" rx="2" fill="#4f8ef7"/>
+      <line x1="4" y1="40" x2="38" y2="40" stroke="#4f8ef7" stroke-width="1" opacity="0.3"/>
+      <text x="48" y="22" font-family="Syne,sans-serif" font-size="16" font-weight="800" fill="#e8ecf5" letter-spacing="0.5">QA Strategy</text>
+      <text x="48" y="36" font-family="DM Sans,sans-serif" font-size="9" fill="#5f6880" letter-spacing="1.5">QUALIDADE EM TI</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#what-is-qa">O que é QA</a></li>
+    <li><a href="#pillars">Pilares</a></li>
+    <li><a href="#kpis">KPIs</a></li>
+    <li><a href="#ux">UX</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#governance">Governança</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema">☀️ / 🌙 Tema</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" role="banner">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-glow2" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span>●</span> Framework de Qualidade Moderna
+        </div>
+        <h1 class="hero-title">
+          <span>Qualidade em TI:</span><br>
+          <span class="text-gradient">Transformando Dados,</span><br>
+          <span>Processos e Experiência</span><br>
+          <span class="text-gradient-green">em Resultados</span>
+        </h1>
+        <p class="lead">
+          Entenda como KPIs, UX, Governança, Mapeamento de Processos e Melhoria Contínua trabalham juntos para elevar a eficiência operacional e a satisfação dos usuários.
+        </p>
+
+        <div class="hero-stats" role="list">
+          <div role="listitem">
+            <div class="hero-stat-num">4</div>
+            <div class="hero-stat-label">Pilares Fundamentais</div>
+          </div>
+          <div role="listitem">
+            <div class="hero-stat-num">20+</div>
+            <div class="hero-stat-label">KPIs Essenciais</div>
+          </div>
+          <div role="listitem">
+            <div class="hero-stat-num">5</div>
+            <div class="hero-stat-label">Fases de Implantação</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 1000 900" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <!--
+            Centro: 500, 450  |  Raio anel: 290
+            5 nós a 72°:
+              Processos:    270° → (500, 160)
+              Produto:      342° → (500+290·sin72, 450-290·cos72) = (776, 360)
+              UX & CX:       54° → (500+290·sin54, 450+290·cos54) = (735, 621)
+              KPIs & Dados: 126° → (500-290·sin54, 450+290·cos54) = (265, 621)
+              Governança:   198° → (500-290·sin72, 450-290·cos72) = (224, 360)
+          -->
+
+          <!-- Anel tracejado -->
+          <circle cx="500" cy="450" r="290" fill="none" stroke="rgba(0,212,170,0.15)" stroke-width="36" stroke-dasharray="18,13"/>
+
+          <!-- Centro -->
+          <circle cx="500" cy="450" r="126" fill="rgba(79,142,247,0.07)" stroke="rgba(79,142,247,0.22)" stroke-width="2"/>
+          <circle cx="500" cy="450" r="92"  fill="rgba(79,142,247,0.13)" stroke="rgba(79,142,247,0.38)" stroke-width="1.5"/>
+          <text x="500" y="438" fill="#4f8ef7" font-family="Syne" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="2">QUALIDADE</text>
+          <text x="500" y="468" fill="#9ba4bc" font-family="DM Sans" font-size="18" text-anchor="middle">em TI</text>
+
+          <!-- Linhas tracejadas -->
+          <line x1="500" y1="358" x2="500" y2="163" stroke="rgba(127,119,221,0.55)" stroke-width="2" stroke-dasharray="7,5"/>
+          <line x1="582" y1="400" x2="773" y2="363" stroke="rgba(186,117,23,0.55)"  stroke-width="2" stroke-dasharray="7,5"/>
+          <line x1="562" y1="522" x2="732" y2="618" stroke="rgba(216,90,48,0.55)"   stroke-width="2" stroke-dasharray="7,5"/>
+          <line x1="438" y1="522" x2="268" y2="618" stroke="rgba(55,138,221,0.55)"  stroke-width="2" stroke-dasharray="7,5"/>
+          <line x1="418" y1="400" x2="227" y2="363" stroke="rgba(29,158,117,0.55)"  stroke-width="2" stroke-dasharray="7,5"/>
+
+          <!-- Pontos no anel -->
+          <circle cx="500" cy="160" r="10" fill="#7F77DD"/>
+          <circle cx="776" cy="360" r="10" fill="#BA7517"/>
+          <circle cx="735" cy="621" r="10" fill="#D85A30"/>
+          <circle cx="265" cy="621" r="10" fill="#378ADD"/>
+          <circle cx="224" cy="360" r="10" fill="#1D9E75"/>
+
+          <!-- PROCESSOS — topo -->
+          <rect x="330" y="30" width="340" height="124" rx="18" fill="rgba(83,74,183,0.12)" stroke="#7F77DD" stroke-width="2"/>
+          <text x="500" y="78"  fill="#afa9ec" font-family="Syne"    font-size="20" font-weight="700" text-anchor="middle" letter-spacing="1">PROCESSOS</text>
+          <text x="500" y="104" fill="#8a93aa" font-family="DM Sans" font-size="16" text-anchor="middle">BPM · BPMN · SIPOC</text>
+          <text x="500" y="128" fill="#8a93aa" font-family="DM Sans" font-size="16" text-anchor="middle">Fluxogramas</text>
+
+          <!-- PRODUTO — direita -->
+          <rect x="784" y="298" width="210" height="124" rx="18" fill="rgba(133,79,11,0.12)" stroke="#BA7517" stroke-width="2"/>
+          <text x="889" y="344" fill="#ef9f27" font-family="Syne"    font-size="19" font-weight="700" text-anchor="middle">PRODUTO</text>
+          <text x="889" y="370" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">QA · Testes</text>
+          <text x="889" y="392" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">Homologação</text>
+
+          <!-- UX & CX — inferior direito -->
+          <rect x="590" y="632" width="320" height="116" rx="18" fill="rgba(153,60,29,0.12)" stroke="#D85A30" stroke-width="2"/>
+          <text x="750" y="678" fill="#f0997b" font-family="Syne"    font-size="20" font-weight="700" text-anchor="middle" letter-spacing="1">UX &amp; CX</text>
+          <text x="750" y="704" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">Jornada · Usabilidade</text>
+          <text x="750" y="724" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">Research</text>
+
+          <!-- KPIs & DADOS — inferior esquerdo -->
+          <rect x="90" y="632" width="320" height="116" rx="18" fill="rgba(24,95,165,0.12)" stroke="#378ADD" stroke-width="2"/>
+          <text x="250" y="678" fill="#85b7eb" font-family="Syne"    font-size="19" font-weight="700" text-anchor="middle">KPIs &amp; DADOS</text>
+          <text x="250" y="704" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">Métricas · BI</text>
+          <text x="250" y="724" fill="#8a93aa" font-family="DM Sans" font-size="15" text-anchor="middle">Dashboards</text>
+
+          <!-- GOVERNANÇA — esquerda -->
+          <rect x="6" y="298" width="210" height="124" rx="18" fill="rgba(15,110,86,0.12)" stroke="#1D9E75" stroke-width="2"/>
+          <text x="111" y="344" fill="#5dcaa5" font-family="Syne"    font-size="17" font-weight="700" text-anchor="middle">GOVERNANÇA</text>
+          <text x="111" y="370" fill="#8a93aa" font-family="DM Sans" font-size="14" text-anchor="middle">ITIL · COBIT · Lean</text>
+          <text x="111" y="392" fill="#8a93aa" font-family="DM Sans" font-size="14" text-anchor="middle">Six Sigma · Agile</text>
+
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- O QUE É QA -->
+<section id="what-is-qa">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Fundamentos</div>
+      <h2>O que é <span class="text-gradient">Qualidade em TI</span></h2>
+      <p class="lead">Da garantia de software à excelência operacional: entenda o papel estratégico da qualidade nas organizações digitais modernas.</p>
+    </div>
+
+    <div class="grid-2 fade-in" style="gap: 2rem; margin-bottom: 4rem;">
+      <div>
+        <h3 style="margin-bottom: 1rem;">Quality Assurance (QA)</h3>
+        <p style="color: var(--text2); margin-bottom: 1rem; line-height: 1.8;">
+          Quality Assurance é o conjunto de atividades sistemáticas e planejadas implementadas para garantir que os processos utilizados para desenvolver produtos e serviços de TI sejam adequados e eficientes. O QA atua de forma <strong>preventiva</strong>, focando em melhorar os processos antes que os erros ocorram.
+        </p>
+        <p style="color: var(--text2); line-height: 1.8;">
+          Diferente do que muitos pensam, QA vai muito além de testes de software. Envolve mapeamento de processos, definição de padrões, auditorias, gestão de indicadores e a promoção de uma cultura de melhoria contínua em toda a organização.
+        </p>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 1rem;">Evolução da Qualidade em TI</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; color: var(--text3); min-width: 50px; margin-top: 2px;">1990s</div>
+            <div><div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 3px;">Testes Manuais</div><div style="font-size: 0.8rem; color: var(--text3);">Foco em bugs, pós-desenvolvimento</div></div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; color: var(--text3); min-width: 50px; margin-top: 2px;">2000s</div>
+            <div><div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 3px;">Automação e Processos</div><div style="font-size: 0.8rem; color: var(--text3);">CMMI, ISO, testes automatizados</div></div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; color: var(--text3); min-width: 50px; margin-top: 2px;">2010s</div>
+            <div><div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 3px;">Agile QA e Automação</div><div style="font-size: 0.8rem; color: var(--text3);">Qualidade contínua, integração em cada sprint</div></div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: rgba(79,142,247,0.06); border-radius: 10px; border: 1px solid rgba(79,142,247,0.2);">
+            <div style="font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; color: var(--accent); min-width: 50px; margin-top: 2px;">Hoje</div>
+            <div><div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 3px;">Qualidade Holística</div><div style="font-size: 0.8rem; color: var(--text3);">UX, dados, processos, governança integrados</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QA vs QC Table -->
+    <div class="fade-in">
+      <h3 style="margin-bottom: 1.5rem;">QA vs QC — Quadro Comparativo</h3>
+      <table class="comparison-table" role="table" aria-label="Comparativo entre QA e QC">
+        <thead>
+          <tr>
+            <th>Dimensão</th>
+            <th>Quality Assurance (QA)</th>
+            <th>Quality Control (QC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Definição</strong></td>
+            <td>Processo preventivo para garantir que o sistema de qualidade está funcionando corretamente</td>
+            <td>Processo reativo para identificar defeitos nos produtos ou serviços entregues</td>
+          </tr>
+          <tr>
+            <td><strong>Foco</strong></td>
+            <td>Processos e procedimentos — <em>como</em> o produto é desenvolvido</td>
+            <td>Produto final — verificação do resultado entregue</td>
+          </tr>
+          <tr>
+            <td><strong>Natureza</strong></td>
+            <td>Proativa — previne defeitos antes que ocorram</td>
+            <td>Reativa — detecta defeitos após a ocorrência</td>
+          </tr>
+          <tr>
+            <td><strong>Responsabilidade</strong></td>
+            <td>Toda a equipe e organização</td>
+            <td>Equipe de testes e revisão</td>
+          </tr>
+          <tr>
+            <td><strong>Quando ocorre</strong></td>
+            <td>Durante todo o ciclo de vida do desenvolvimento</td>
+            <td>Ao final de uma fase ou entrega</td>
+          </tr>
+          <tr>
+            <td><strong>Objetivo</strong></td>
+            <td>Melhorar processos para evitar a criação de defeitos</td>
+            <td>Identificar e corrigir defeitos existentes</td>
+          </tr>
+          <tr>
+            <td><strong>Exemplos</strong></td>
+            <td>Revisões de processo, auditorias, padronização, treinamentos</td>
+            <td>Testes funcionais, testes de regressão, homologação</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- OS 4 PILARES -->
+<section id="pillars" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Estrutura</div>
+      <h2>Os Quatro <span class="text-gradient">Pilares da Qualidade</span> Moderna</h2>
+      <p class="lead">A qualidade em TI contemporânea sustenta-se em quatro dimensões integradas e interdependentes que juntas garantem excelência operacional.</p>
+    </div>
+
+    <div class="grid-2 fade-in">
+
+      <!-- Pilar 1 -->
+      <div class="pillar-card p1">
+        <div class="pillar-num">01</div>
+        <span class="pillar-tag t1">Pilar 1</span>
+        <h3>Qualidade de Processos</h3>
+        <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px; line-height: 1.7;">
+          Garantir que os fluxos de trabalho sejam eficientes, documentados e continuamente melhorados para eliminar gargalos e desperdícios.
+        </p>
+        <div class="pillar-items">
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('bpm')"><div class="pillar-item-dot" style="background: var(--accent);"></div>BPM — Gerenciamento de Processos de Negócio <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('mapeamento')"><div class="pillar-item-dot" style="background: var(--accent);"></div>Mapeamento e modelagem de processos <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('bpmn')"><div class="pillar-item-dot" style="background: var(--accent);"></div>BPMN — Business Process Model and Notation <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('sipoc')"><div class="pillar-item-dot" style="background: var(--accent);"></div>SIPOC — Suppliers, Inputs, Process, Outputs, Customers <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('gargalos')"><div class="pillar-item-dot" style="background: var(--accent);"></div>Identificação e eliminação de gargalos <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('sops')"><div class="pillar-item-dot" style="background: var(--accent);"></div>Padronização e documentação (SOPs, POPs) <span class="pillar-hint">ver exemplo →</span></div>
+        </div>
+      </div>
+
+      <!-- Pilar 2 -->
+      <div class="pillar-card p2">
+        <div class="pillar-num">02</div>
+        <span class="pillar-tag t2">Pilar 2</span>
+        <h3>Qualidade de Produto</h3>
+        <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px; line-height: 1.7;">
+          Assegurar que o software e os serviços entregues atendam aos requisitos funcionais, de desempenho e segurança esperados.
+        </p>
+        <div class="pillar-items">
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('testes-funcionais')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Testes funcionais e de regressão automatizados <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('performance')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Testes de performance e carga <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('homologacao')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Homologação e gestão de defeitos <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('seguranca')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Teste de segurança (SAST, DAST) <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('cicd')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Integração contínua e pipelines de qualidade <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('metricas-codigo')"><div class="pillar-item-dot" style="background: var(--accent3);"></div>Métricas de qualidade de código <span class="pillar-hint">ver exemplo →</span></div>
+        </div>
+      </div>
+
+      <!-- Pilar 3 -->
+      <div class="pillar-card p3">
+        <div class="pillar-num">03</div>
+        <span class="pillar-tag t3">Pilar 3</span>
+        <h3>Qualidade da Experiência (UX)</h3>
+        <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px; line-height: 1.7;">
+          Garantir que a experiência do usuário seja fluida, intuitiva e satisfatória, colocando as pessoas no centro das decisões de produto.
+        </p>
+        <div class="pillar-items">
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('ux-research')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>UX Research e testes de usabilidade <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('jornada')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Mapeamento da jornada do usuário <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('hcd')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Design centrado no usuário (Human-Centered Design) <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('acessibilidade')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Acessibilidade digital (WCAG 2.1) <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('nps-cx')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Customer Experience (CX) e NPS <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('heatmaps')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Análise de comportamento e heatmaps <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('design-thinking')"><div class="pillar-item-dot" style="background: var(--accent4);"></div>Design Thinking — Empatizar, Definir, Idear, Prototipar, Testar <span class="pillar-hint">ver exemplo →</span></div>
+        </div>
+      </div>
+
+      <!-- Pilar 4 -->
+      <div class="pillar-card p4">
+        <div class="pillar-num">04</div>
+        <span class="pillar-tag t4">Pilar 4</span>
+        <h3>Qualidade de Dados e Indicadores</h3>
+        <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px; line-height: 1.7;">
+          Utilizar dados confiáveis e indicadores estratégicos para guiar decisões, identificar oportunidades e mensurar o impacto das melhorias.
+        </p>
+        <div class="pillar-items">
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('kpis-ex')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>KPIs estratégicos, táticos e operacionais <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('bi')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>Business Intelligence e análises preditivas <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('dashboards-ex')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>Dashboards executivos e operacionais <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('gov-dados')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>Qualidade e governança de dados <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('data-driven')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>Decisões orientadas por dados (data-driven) <span class="pillar-hint">ver exemplo →</span></div>
+          <div class="pillar-item pillar-clickable" onclick="openPillarPopup('alertas')"><div class="pillar-item-dot" style="background: var(--accent5);"></div>Alertas, SLAs e relatórios automatizados <span class="pillar-hint">ver exemplo →</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POPUP OVERLAY -->
+<div id="pillar-overlay" onclick="closePillarPopup()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:200; align-items:center; justify-content:center; padding:1.5rem; backdrop-filter:blur(4px);">
+  <div id="pillar-popup" onclick="event.stopPropagation()" style="background:var(--surface); border:1px solid var(--border2); border-radius:20px; max-width:540px; width:100%; padding:2rem; position:relative; animation:popupIn 0.25s cubic-bezier(0.34,1.56,0.64,1);">
+    <button onclick="closePillarPopup()" aria-label="Fechar" style="position:absolute; top:1rem; right:1rem; background:var(--bg2); border:1px solid var(--border2); color:var(--text2); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s;">✕</button>
+    <div id="pillar-popup-content"></div>
+  </div>
+</div>
+
+<style>
+  @keyframes popupIn {
+    from { opacity:0; transform:scale(0.88) translateY(16px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+  .pillar-clickable { cursor: pointer; }
+  .pillar-clickable:hover { background: var(--surface2) !important; }
+  .pillar-hint { font-size: 0.7rem; color: var(--text3); margin-left: auto; flex-shrink: 0; opacity: 0.7; }
+  .popup-tag { display:inline-flex; align-items:center; padding:4px 12px; border-radius:100px; font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1rem; }
+  .popup-example { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; margin-top:1rem; }
+  .popup-example-label { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:600; margin-bottom:8px; }
+  .popup-example p { font-size:0.875rem; color:var(--text2); line-height:1.7; }
+  .popup-result { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .popup-result-item { background:var(--surface); border:1px solid var(--border2); border-radius:8px; padding:8px 14px; font-size:0.8rem; color:var(--text2); }
+</style>
+
+<script>
+const pillarExamples = {
+  'bpm': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'BPM — Gerenciamento de Processos de Negócio',
+    desc:'BPM é a disciplina de identificar, modelar, executar, monitorar e otimizar processos de negócio de ponta a ponta, garantindo alinhamento entre TI e estratégia.',
+    exampleLabel:'Exemplo prático — E-commerce',
+    example:'Uma loja online percebe que pedidos levam 5 dias para ser entregues quando o prometido é 2 dias. Com BPM, mapeiam todo o fluxo: recebimento → separação → embalagem → despacho → entrega. Descobrem que a etapa de separação tem gargalo por falta de sistema de localização de produtos.',
+    results:['Lead time reduzido de 5 para 2 dias','Visibilidade end-to-end do pedido','Rastreio em tempo real para o cliente']
+  },
+  'mapeamento': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'Mapeamento e Modelagem de Processos',
+    desc:'Consiste em documentar visualmente como as atividades fluem dentro da organização, identificando responsáveis, entradas, saídas e pontos de decisão.',
+    exampleLabel:'Exemplo prático — Service Desk',
+    example:'O time de atendimento registrava chamados de formas diferentes. Ao mapear o processo "As-Is", descobriram 4 formas distintas de registrar o mesmo tipo de chamado. Com o processo "To-Be" padronizado, o tempo médio de triagem caiu 40%.',
+    results:['Processo padronizado e documentado','Redução de 40% no tempo de triagem','Base para automação futura']
+  },
+  'bpmn': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'BPMN — Business Process Model and Notation',
+    desc:'BPMN é a notação padrão internacional para modelar processos de negócio com elementos visuais precisos: eventos, atividades, gateways e fluxos.',
+    exampleLabel:'Exemplo prático — Aprovação de crédito',
+    example:'Um banco modelou em BPMN o processo de aprovação de crédito pessoal. O diagrama mostrou que havia 3 aprovações manuais em sequência onde apenas 1 era necessária. Com a automação dos outros 2 passos, o tempo de aprovação caiu de 3 dias para 4 horas.',
+    results:['Aprovação em 4h (antes: 3 dias)','2 etapas eliminadas por automação','Documentação auditável para compliance']
+  },
+  'sipoc': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'SIPOC — Suppliers, Inputs, Process, Outputs, Customers',
+    desc:'SIPOC é uma ferramenta de visão macro que mapeia fornecedores, entradas, processo, saídas e clientes de qualquer processo, dando contexto antes de detalhar o fluxo.',
+    exampleLabel:'Exemplo prático — Deploy de software',
+    example:'Antes de automatizar o pipeline de deploy, o time preencheu um SIPOC: Fornecedores (desenvolvedores, QA), Entradas (código aprovado, testes passando), Processo (build → test → staging → produção), Saídas (release note, versão em produção), Clientes (usuários finais, equipe de ops).',
+    results:['Escopo do processo claramente definido','Stakeholders identificados','Base sólida para automação do pipeline']
+  },
+  'gargalos': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'Identificação e Eliminação de Gargalos',
+    desc:'Gargalos são pontos do processo onde o trabalho se acumula, causando lentidão e desperdício. Identificá-los e eliminá-los é central para eficiência operacional.',
+    exampleLabel:'Exemplo prático — SaaS B2B',
+    example:'Uma empresa SaaS tinha cycle time de 18 dias por feature. Usando Value Stream Mapping, identificaram que 12 dos 18 dias eram de espera: feature aguardando revisão de código (4 dias) e aguardando slot de QA (8 dias). Criaram squads dedicados e o cycle time caiu para 6 dias.',
+    results:['Cycle time: 18 → 6 dias','Fila de QA eliminada com automação','Velocity do time aumentou 3x']
+  },
+  'sops': {
+    tag:'Pilar 1 · Processos', tagColor:'rgba(79,142,247,0.15)', tagText:'#4f8ef7',
+    title:'Padronização e Documentação (SOPs, POPs)',
+    desc:'SOPs (Standard Operating Procedures) e POPs documentam passo a passo como executar um processo, garantindo consistência independente de quem o executa. A área de <strong style="color:var(--accent)">Qualidade é responsável por controlar a documentação</strong>: gerenciar versões, garantir atualizações periódicas, validar conteúdo e manter a <strong style="color:var(--accent)">Lista Mestra de Documentos</strong> — o registro oficial de todos os documentos ativos, suas versões e responsáveis.',
+    exampleLabel:'Exemplo prático — Gestão de incidentes',
+    example:'Toda vez que um analista diferente atendia um incidente crítico, o processo variava. Com um SOP de gestão de incidentes (detecção → triagem → war room → resolução → post-mortem), o MTTR caiu de 2h para 45 minutos mesmo com analistas juniores.',
+    doc: {
+      title: 'SOP-INC-001 — Gestão de Incidentes Críticos',
+      version: 'v2.3',
+      date: '15/05/2025',
+      owner: 'Qualidade & Operações',
+      rows: [
+        ['1', 'Detecção', 'Monitoramento / Usuário', 'Alerta identificado no painel ou chamado aberto'],
+        ['2', 'Triagem', 'Analista N1', 'Classificar severidade (P1–P4) em até 5 min'],
+        ['3', 'War Room', 'Tech Lead + QA', 'Acionar equipe e iniciar bridge. Registrar no ITSM'],
+        ['4', 'Resolução', 'Engenharia', 'Aplicar fix ou rollback. Validar em staging'],
+        ['5', 'Post-mortem', 'QA (facilitador)', 'RCA em até 48h. Plano de ação documentado'],
+      ]
+    },
+    results:['MTTR: 2h → 45min','Onboarding de novos analistas 60% mais rápido','Procedimento auditável para SLA']
+  },
+  'testes-funcionais': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Testes Funcionais e de Regressão Automatizados',
+    desc:'Testes funcionais verificam se o software faz o que deve fazer. Testes de regressão garantem que novas mudanças não quebram funcionalidades existentes.',
+    exampleLabel:'Exemplo prático — App de pagamentos',
+    example:'Após um deploy, o fluxo de pagamento de uma fintech parou de funcionar para cartões Visa — mas ninguém percebeu por 3 horas. Com suite de testes de regressão automatizados cobrindo 200 cenários críticos, o mesmo bug seria detectado em segundos no pipeline.',
+    results:['Bug detectado em segundos (antes: 3h)','200 cenários críticos cobertos','Zero regressão em produção por 6 meses']
+  },
+  'performance': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Testes de Performance e Carga',
+    desc:'Simulam o comportamento do sistema sob diferentes volumes de uso, identificando limites, gargalos de infraestrutura e degradação de performance antes do usuário perceber.',
+    exampleLabel:'Exemplo prático — Black Friday',
+    example:'Um e-commerce realizou teste de carga simulando 50.000 usuários simultâneos (10x o tráfego normal) 30 dias antes da Black Friday. O teste revelou que o banco de dados travava com mais de 8.000 conexões. Ajustaram o pool de conexões e adicionaram cache Redis, suportando a data sem incidentes.',
+    results:['Black Friday sem instabilidade','Capacidade: 8k → 50k usuários','Economia de R$2M em vendas perdidas evitadas']
+  },
+  'homologacao': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Homologação e Gestão de Defeitos',
+    desc:'Homologação é a validação formal de que o produto atende aos requisitos antes de ir para produção. A gestão de defeitos organiza o ciclo de vida de cada bug encontrado.',
+    exampleLabel:'Exemplo prático — Sistema de RH',
+    example:'Um sistema de folha de pagamento passou por homologação com 3 ciclos: QA técnico, validação pelo usuário-chave e auditoria de compliance. Os 12 bugs críticos encontrados foram corrigidos antes do go-live. Sem esse processo, um erro no cálculo de FGTS teria afetado 4.000 funcionários.',
+    results:['12 bugs críticos corrigidos pré-produção','Compliance com legislação trabalhista','Zero retrabalho pós-implantação']
+  },
+  'seguranca': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Teste de Segurança (SAST, DAST)',
+    desc:'SAST (Static Application Security Testing) analisa o código-fonte em busca de vulnerabilidades. DAST (Dynamic) testa a aplicação em execução simulando ataques externos.',
+    exampleLabel:'Exemplo prático — Banco digital',
+    example:'Durante análise SAST, uma ferramenta identificou que senhas de usuários estavam sendo logadas em texto puro nos arquivos de log — uma violação grave de LGPD e PCI-DSS. O DAST identificou uma API sem autenticação expondo dados de saldo. Ambos corrigidos antes do lançamento público.',
+    results:['Vulnerabilidade crítica de LGPD evitada','API protegida antes da exposição','Score de segurança: D → A em 30 dias']
+  },
+  'cicd': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Integração Contínua e Pipelines de Qualidade',
+    desc:'CI/CD automatiza build, testes e deploy, garantindo que qualidade seja verificada a cada mudança de código — não apenas no final do ciclo.',
+    exampleLabel:'Exemplo prático — SaaS de gestão',
+    example:'Uma startup fazia deploys manuais quinzenais com muitos bugs. Ao implantar pipeline CI/CD (build → testes unitários → testes de integração → análise de segurança → deploy automático em staging), passaram a fazer 8 deploys por dia com Change Failure Rate abaixo de 2%.',
+    results:['Deploy: quinzenal → 8x por dia','Change Failure Rate: 23% → 2%','Rollback automático em menos de 2 minutos']
+  },
+  'metricas-codigo': {
+    tag:'Pilar 2 · Produto', tagColor:'rgba(0,212,170,0.12)', tagText:'#00d4aa',
+    title:'Métricas de Qualidade de Código',
+    desc:'Indicadores como cobertura de testes, dívida técnica, complexidade ciclomática e duplicação de código revelam a saúde interna do software e riscos futuros.',
+    exampleLabel:'Exemplo prático — Legado financeiro',
+    example:'Um sistema financeiro legado tinha cobertura de testes de apenas 12% e complexidade ciclomática altíssima em módulos críticos. Com SonarQube configurado no pipeline, o time visualizou 847 code smells e priorizou os 23 críticos. Em 3 meses, cobertura subiu para 68% e bugs em produção caíram 54%.',
+    results:['Cobertura: 12% → 68% em 3 meses','847 code smells identificados e priorizados','Bugs em produção: -54%']
+  },
+  'ux-research': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'UX Research e Testes de Usabilidade',
+    desc:'UX Research coleta dados qualitativos e quantitativos sobre como usuários reais interagem com o produto, revelando problemas invisíveis para a equipe interna.',
+    exampleLabel:'Exemplo prático — App de delivery',
+    example:'O app tinha taxa de abandono de 61% no checkout. Ao realizar testes de usabilidade com 8 usuários, identificaram que ninguém entendia o ícone do carrinho na barra inferior — 7 dos 8 participantes procuravam o carrinho em outros lugares. Trocar o ícone por um botão com texto reduziu o abandono para 29%.',
+    results:['Abandono: 61% → 29% em 2 semanas','Descoberta em 8 sessões de teste','ROI da pesquisa: R$380k em conversão']
+  },
+  'jornada': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Mapeamento da Jornada do Usuário',
+    desc:'Customer Journey Map visualiza toda a experiência do usuário com o produto ou serviço, identificando emoções, pontos de atrito e momentos de encantamento em cada etapa.',
+    exampleLabel:'Exemplo prático — Plano de saúde',
+    example:'Ao mapear a jornada de um beneficiário solicitando reembolso, a operadora identificou 11 etapas e 3 momentos de alta frustração: espera de 48h por protocolo, necessidade de reenviar documentos e falta de notificação do status. Com melhorias focadas nesses pontos, o NPS do processo subiu de -12 para +38.',
+    results:['NPS: -12 → +38 em 90 dias','Etapas reduzidas de 11 para 6','Tempo médio de reembolso: 15 → 5 dias']
+  },
+  'hcd': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Design Centrado no Usuário (Human-Centered Design)',
+    desc:'HCD é uma abordagem que coloca as necessidades reais dos usuários no centro de todas as decisões de design, envolvendo-os em cada fase do desenvolvimento.',
+    exampleLabel:'Exemplo prático — Portal de RH interno',
+    example:'Em vez de desenvolver um portal de RH com base em suposições, a empresa conduziu 3 rodadas de co-design com funcionários: workshop de descoberta, prototipagem rápida e teste de conceito. O resultado foi um portal que resolvia as 5 tarefas mais frequentes com menos de 3 cliques cada.',
+    results:['Adoção espontânea de 89% em 30 dias','Chamados ao RH reduzidos em 67%','Satisfação com ferramenta: 4.7/5']
+  },
+  'acessibilidade': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Acessibilidade Digital (WCAG 2.1)',
+    desc:'WCAG define diretrizes para tornar produtos digitais acessíveis a pessoas com deficiências visuais, auditivas, motoras e cognitivas — além de ser exigência legal em muitos contextos.',
+    exampleLabel:'Exemplo prático — E-gov',
+    example:'Um portal de serviços públicos foi auditado e apresentava 43 violações WCAG nível AA: imagens sem alt text, formulários sem labels, contraste insuficiente e navegação impossível por teclado. Após correções, o portal passou a ser utilizável por leitores de tela, atendendo 15 milhões de usuários com deficiência.',
+    results:['43 violações WCAG corrigidas','15M de usuários com deficiência atendidos','Conformidade com Lei Brasileira de Inclusão']
+  },
+  'nps-cx': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Customer Experience (CX) e NPS',
+    desc:'NPS (Net Promoter Score) mede a lealdade do cliente perguntando a probabilidade de indicação. Combinado com análise qualitativa, revela os drivers de satisfação e insatisfação.',
+    exampleLabel:'Exemplo prático — Telecom',
+    example:'Uma operadora com NPS de 8 identificou por análise de verbatim que 71% dos detratores mencionavam "tempo de espera". Cruzando com dados operacionais, descobriram que o problema era concentrado no canal de chat entre 12h e 14h. Adicionando 4 atendentes nesse horário, o NPS subiu para 31 em 60 dias.',
+    results:['NPS: 8 → 31 em 60 dias','Detratores reduzidos em 44%','Causa-raiz identificada por análise de dados']
+  },
+  'heatmaps': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Análise de Comportamento e Heatmaps',
+    desc:'Heatmaps registram onde usuários clicam, movem o mouse e até onde rolam a página, revelando padrões de comportamento que métricas numéricas não conseguem capturar.',
+    exampleLabel:'Exemplo prático — Landing page SaaS',
+    example:'O heatmap da landing page revelou que 78% dos visitantes clicavam em uma imagem decorativa achando que era um botão. Além disso, o scroll map mostrou que apenas 23% chegavam até o CTA principal no rodapé. Reposicionando o CTA para o topo e tornando a imagem clicável, a conversão subiu de 2.1% para 4.8%.',
+    results:['Conversão: 2.1% → 4.8%','Descoberta em 1 semana de dados','Mudanças implementadas em 2 dias']
+  },
+  'kpis-ex': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'KPIs Estratégicos, Táticos e Operacionais',
+    desc:'Uma árvore de KPIs bem estruturada conecta métricas operacionais do dia a dia com objetivos estratégicos do negócio, permitindo que cada equipe saiba como contribui para o resultado.',
+    exampleLabel:'Exemplo prático — Banco digital',
+    example:'KPI Estratégico: crescer NPS para 60 → KPI Tático: reduzir tempo de abertura de conta para menos de 3 min → KPI Operacional: monitorar diariamente o tempo médio de cada etapa do onboarding (upload de documentos, validação biométrica, aprovação de crédito).',
+    results:['Visibilidade em todos os níveis hierárquicos','Causa-raiz de problemas identificada rapidamente','OKRs alinhados com métricas operacionais']
+  },
+  'bi': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'Business Intelligence e Análises Preditivas',
+    desc:'BI transforma dados brutos em insights acionáveis através de relatórios, dashboards e análises. BI preditivo usa machine learning para antecipar comportamentos futuros.',
+    exampleLabel:'Exemplo prático — Varejo',
+    example:'Uma rede de varejo usou BI preditivo para antecipar ruptura de estoque. O modelo analisava histórico de vendas, sazonalidade e lead time de fornecedores para prever quais produtos teriam falta nos próximos 15 dias. A acurácia de 87% permitiu reduzir rupturas em 62%, aumentando faturamento em R$4.2M/ano.',
+    results:['Rupturas de estoque: -62%','Acurácia preditiva de 87%','Faturamento adicional: R$4.2M/ano']
+  },
+  'dashboards-ex': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'Dashboards Executivos e Operacionais',
+    desc:'Dashboards traduzem dados complexos em visualizações claras e acionáveis. O dashboard executivo mostra tendências estratégicas; o operacional monitora o dia a dia em tempo real.',
+    exampleLabel:'Exemplo prático — Logística',
+    example:'Uma transportadora tinha 12 relatórios diferentes enviados por e-mail toda semana. Consolidaram tudo em um dashboard único com: entregas no prazo (SLA), custo por km, índice de avarias e NPS do destinatário. Com alertas automáticos, gestores agiam em menos de 1 hora quando algum indicador saía da faixa.',
+    results:['12 relatórios → 1 dashboard unificado','Tempo de resposta a anomalias: dias → 1h','Custo operacional reduzido 18%']
+  },
+  'gov-dados': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'Qualidade e Governança de Dados',
+    desc:'Governança de dados define quem é responsável por cada dado, como é coletado, armazenado e usado, garantindo confiabilidade, segurança e conformidade regulatória.',
+    exampleLabel:'Exemplo prático — Seguradora',
+    example:'Uma seguradora descobriu que o campo "CPF do cliente" tinha 3 formatos diferentes em sistemas distintos (com ponto, sem ponto, com máscara). Isso impedia cruzar dados entre sistemas. Com um catálogo de dados e dicionário de metadados, padronizaram 847 campos críticos e reduziram retrabalho de integração em 71%.',
+    results:['847 campos de dados padronizados','Integração entre sistemas funcionando','Conformidade com LGPD estabelecida']
+  },
+  'data-driven': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'Decisões Orientadas por Dados (Data-Driven)',
+    desc:'Cultura data-driven substitui opiniões e achismos por evidências. Cada decisão de produto, processo ou estratégia é embasada em dados coletados e analisados sistematicamente.',
+    exampleLabel:'Exemplo prático — Startup de EdTech',
+    example:'"Achamos que os alunos abandonam por causa do preço." Com análise de cohort, descobriram que 74% dos abandonos ocorriam na semana 3 — exatamente quando o conteúdo ficava mais difícil. A decisão baseada em dados foi criar um mentor virtual nessa semana. Retenção subiu de 41% para 67%.',
+    results:['Retenção: 41% → 67%','Hipótese inicial (preço) estava errada','Decisão baseada em análise de cohort']
+  },
+  'design-thinking': {
+    tag:'Pilar 3 · UX', tagColor:'rgba(255,107,107,0.12)', tagText:'#ff6b6b',
+    title:'Design Thinking',
+    desc:'Design Thinking é uma metodologia de inovação centrada no ser humano que resolve problemas complexos em 5 etapas: Empatizar (entender o usuário), Definir (o problema real), Idear (gerar soluções), Prototipar (criar rápido) e Testar (validar com usuários).',
+    exampleLabel:'Exemplo prático — App de saúde mental',
+    example:'Uma startup notava alta taxa de abandono no app. Em vez de redesenhar às cegas, aplicaram Design Thinking: Empatizaram com 20 usuários (descobriram ansiedade com notificações), Definiram o problema real ("usuários se sentem pressionados, não apoiados"), Idearam 30 soluções, Prototiparam as 3 mais promissoras e Testaram em 2 semanas. O protótipo vencedor aumentou a retenção em 52%.',
+    results:['Retenção: +52% com o protótipo vencedor','Problema real descoberto em 1 semana','3 protótipos testados antes de codar']
+  },
+  'alertas': {
+    tag:'Pilar 4 · Dados', tagColor:'rgba(245,166,35,0.12)', tagText:'#f5a623',
+    title:'Alertas, SLAs e Relatórios Automatizados',
+    desc:'Alertas proativos notificam a equipe quando indicadores saem da faixa esperada, antes que o problema impacte o cliente. SLAs automatizados garantem accountability e visibilidade.',
+    exampleLabel:'Exemplo prático — Plataforma de streaming',
+    example:'A plataforma configurou alertas para: erro rate > 0.5%, latência de API > 800ms e queda de usuários simultâneos > 15%. Quando um deploy causou aumento de erros a 2.1%, o alerta disparou em 90 segundos e o rollback automático foi executado. Apenas 340 usuários foram impactados (antes: impactaria 50.000).',
+    results:['Detecção: 90 segundos','Usuários impactados: 50k → 340','Rollback automático sem intervenção manual']
+  }
+};
+
+function openPillarPopup(key) {
+  const d = pillarExamples[key];
+  if (!d) return;
+  const resultsHtml = d.results.map(r => `<div class="popup-result-item">✓ ${r}</div>`).join('');
+
+  let docHtml = '';
+  if (d.doc) {
+    const rowsHtml = d.doc.rows.map(r => `
+      <tr>
+        <td style="padding:8px 10px; font-size:0.78rem; color:var(--accent); font-weight:600; white-space:nowrap;">${r[0]}</td>
+        <td style="padding:8px 10px; font-size:0.78rem; font-weight:600; color:var(--text); white-space:nowrap;">${r[1]}</td>
+        <td style="padding:8px 10px; font-size:0.78rem; color:var(--text2);">${r[2]}</td>
+        <td style="padding:8px 10px; font-size:0.78rem; color:var(--text3);">${r[3]}</td>
+      </tr>`).join('');
+    docHtml = `
+      <div style="margin-top:14px; background:var(--bg); border:1px solid var(--border2); border-radius:10px; overflow:hidden; font-size:0.78rem;">
+        <div style="background:var(--surface2); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border2);">
+          <span style="font-weight:700; color:var(--text); font-size:0.82rem;">📄 ${d.doc.title}</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span style="background:rgba(79,142,247,0.12); color:var(--accent); padding:2px 10px; border-radius:100px; font-size:0.7rem; font-weight:600;">${d.doc.version}</span>
+            <span style="color:var(--text3); font-size:0.72rem;">Atualizado: ${d.doc.date}</span>
+            <span style="color:var(--text3); font-size:0.72rem;">Dono: ${d.doc.owner}</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:var(--surface);">
+                <th style="padding:7px 10px; font-size:0.7rem; color:var(--text3); text-align:left; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">#</th>
+                <th style="padding:7px 10px; font-size:0.7rem; color:var(--text3); text-align:left; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">Etapa</th>
+                <th style="padding:7px 10px; font-size:0.7rem; color:var(--text3); text-align:left; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">Responsável</th>
+                <th style="padding:7px 10px; font-size:0.7rem; color:var(--text3); text-align:left; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">Descrição</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div style="padding:10px 14px; border-top:1px solid var(--border); background:rgba(79,142,247,0.04); display:flex; align-items:flex-start; gap:8px;">
+          <span style="font-size:0.75rem; color:var(--accent); font-weight:600; white-space:nowrap;">📋 Lista Mestra</span>
+          <span style="font-size:0.75rem; color:var(--text3); line-height:1.5;">A Qualidade mantém o registro oficial de todos os documentos ativos, controlando versão, data de revisão, responsável e status de aprovação — garantindo rastreabilidade e conformidade.</span>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('pillar-popup-content').innerHTML = `
+    <div class="popup-tag" style="background:${d.tagColor}; color:${d.tagText};">${d.tag}</div>
+    <h3 style="font-size:1.1rem; margin-bottom:10px; line-height:1.4;">${d.title}</h3>
+    <p style="font-size:0.875rem; color:var(--text2); line-height:1.7;">${d.desc}</p>
+    <div class="popup-example">
+      <div class="popup-example-label" style="color:${d.tagText};">💡 ${d.exampleLabel}</div>
+      <p>${d.example}</p>
+      ${docHtml}
+      <div class="popup-result">${resultsHtml}</div>
+    </div>
+  `;
+  const overlay = document.getElementById('pillar-overlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => overlay.style.opacity = '1', 10);
+}
+
+function closePillarPopup() {
+  document.getElementById('pillar-overlay').style.display = 'none';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePillarPopup(); });
+</script>
+
+<!-- MAPEAMENTO DE PROCESSOS -->
+<section id="processes">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Processos</div>
+      <h2>Mapeamento de <span class="text-gradient">Processos</span></h2>
+      <p class="lead">Um processo é uma sequência estruturada de atividades que transforma entradas em saídas com valor para o cliente. Entender e otimizar processos é a base da qualidade operacional.</p>
+    </div>
+
+    <div class="info-banner fade-in">
+      <div class="info-banner-icon">💡</div>
+      <div class="info-banner-text">
+        <p><strong>O que é um processo?</strong> Um processo é composto por entradas (inputs), atividades transformadoras, saídas (outputs) e um <strong>dono do processo</strong> responsável por seu desempenho. A cadeia de valor conecta todos os processos de forma a gerar resultado para o cliente final.</p>
+      </div>
+    </div>
+
+    <!-- Process elements -->
+    <div class="process-diagram fade-in" role="img" aria-label="Diagrama do fluxo de processo: Entradas, Atividades, Controles e Saídas">
+      <div class="process-box" style="border-radius: var(--radius) 0 0 var(--radius);">
+        <span class="process-box-icon">📥</span>
+        <h4>Entradas</h4>
+        <p>Recursos, dados, requisitos e insumos que iniciam o processo</p>
+        <div class="process-arrow"></div>
+      </div>
+      <div class="process-box">
+        <span class="process-box-icon">⚙️</span>
+        <h4>Atividades</h4>
+        <p>Tarefas sequenciais realizadas pelas pessoas e sistemas</p>
+        <div class="process-arrow"></div>
+      </div>
+      <div class="process-box">
+        <span class="process-box-icon">🎛️</span>
+        <h4>Controles</h4>
+        <p>Regras, políticas, SLAs e critérios de qualidade aplicados</p>
+        <div class="process-arrow"></div>
+      </div>
+      <div class="process-box" style="border-radius: 0 var(--radius) var(--radius) 0;">
+        <span class="process-box-icon">📤</span>
+        <h4>Saídas</h4>
+        <p>Produto, serviço ou informação entregue com valor agregado</p>
+      </div>
+    </div>
+
+    <h3 style="margin: 3rem 0 1.5rem;" class="fade-in">Exemplos de Processos Mapeados</h3>
+
+    <div class="tabset fade-in" role="tablist" aria-label="Exemplos de processos">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab(event,'proc-atendimento')">Atendimento</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(event,'proc-dev')">Desenvolvimento</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(event,'proc-incident')">Incidentes</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab(event,'proc-onboard')">Onboarding</button>
+    </div>
+
+    <div id="proc-atendimento" class="tab-panel active fade-in">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📞</div><div style="font-size: 0.8rem; font-weight: 600;">Abertura</div><div style="font-size: 0.7rem; color: var(--text3);">Ticket criado</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🔍</div><div style="font-size: 0.8rem; font-weight: 600;">Triagem</div><div style="font-size: 0.7rem; color: var(--text3);">Prioridade e tipo</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">👨‍💻</div><div style="font-size: 0.8rem; font-weight: 600;">Atribuição</div><div style="font-size: 0.7rem; color: var(--text3);">Analista responsável</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🛠️</div><div style="font-size: 0.8rem; font-weight: 600;">Resolução</div><div style="font-size: 0.7rem; color: var(--text3);">Solução aplicada</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">✅</div><div style="font-size: 0.8rem; font-weight: 600;">Encerramento</div><div style="font-size: 0.7rem; color: var(--text3);">CSAT coletado</div></div>
+      </div>
+      <div class="ux-insight" style="margin-top: 1.5rem;">
+        <div class="ux-insight-label">KPIs monitorados neste processo</div>
+        <p>Tempo Médio de Resolução (MTTR) · Taxa de Reincidência · CSAT · First Call Resolution (FCR) · Volume por Canal</p>
+      </div>
+    </div>
+
+    <div id="proc-dev" class="tab-panel fade-in">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📋</div><div style="font-size: 0.8rem; font-weight: 600;">Backlog</div><div style="font-size: 0.7rem; color: var(--text3);">Requisitos definidos</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🎯</div><div style="font-size: 0.8rem; font-weight: 600;">Sprint</div><div style="font-size: 0.7rem; color: var(--text3);">Planning e execução</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🔬</div><div style="font-size: 0.8rem; font-weight: 600;">Code Review</div><div style="font-size: 0.7rem; color: var(--text3);">Análise e testes</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🧪</div><div style="font-size: 0.8rem; font-weight: 600;">QA & Homolog.</div><div style="font-size: 0.7rem; color: var(--text3);">Validação e aprovação</div></div>
+        <div style="color: var(--accent); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🚀</div><div style="font-size: 0.8rem; font-weight: 600;">Deploy</div><div style="font-size: 0.7rem; color: var(--text3);">Entrega em produção</div></div>
+      </div>
+      <div class="ux-insight" style="margin-top: 1.5rem;">
+        <div class="ux-insight-label">KPIs monitorados neste processo</div>
+        <p>Lead Time · Cycle Time · Deployment Frequency · Change Failure Rate · Bugs por Sprint · Cobertura de Testes</p>
+      </div>
+    </div>
+
+    <div id="proc-incident" class="tab-panel fade-in">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <div style="background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🚨</div><div style="font-size: 0.8rem; font-weight: 600;">Detecção</div><div style="font-size: 0.7rem; color: var(--text3);">Alerta acionado</div></div>
+        <div style="color: var(--accent4); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📊</div><div style="font-size: 0.8rem; font-weight: 600;">Triagem</div><div style="font-size: 0.7rem; color: var(--text3);">Severidade e impacto</div></div>
+        <div style="color: var(--accent4); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">⚡</div><div style="font-size: 0.8rem; font-weight: 600;">Resposta</div><div style="font-size: 0.7rem; color: var(--text3);">War room ativado</div></div>
+        <div style="color: var(--accent4); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🔧</div><div style="font-size: 0.8rem; font-weight: 600;">Mitigação</div><div style="font-size: 0.7rem; color: var(--text3);">Serviço restaurado</div></div>
+        <div style="color: var(--accent4); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📝</div><div style="font-size: 0.8rem; font-weight: 600;">Post-mortem</div><div style="font-size: 0.7rem; color: var(--text3);">RCA e ações</div></div>
+      </div>
+      <div class="ux-insight" style="margin-top: 1.5rem;">
+        <div class="ux-insight-label">KPIs monitorados neste processo</div>
+        <p>MTTR · MTBF · SLA de Disponibilidade · Número de Incidentes por Mês · Taxa de Incidentes Recorrentes</p>
+      </div>
+    </div>
+
+    <div id="proc-onboard" class="tab-panel fade-in">
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        <div style="background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🤝</div><div style="font-size: 0.8rem; font-weight: 600;">Boas-vindas</div><div style="font-size: 0.7rem; color: var(--text3);">Contrato assinado</div></div>
+        <div style="color: var(--accent3); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">⚙️</div><div style="font-size: 0.8rem; font-weight: 600;">Setup</div><div style="font-size: 0.7rem; color: var(--text3);">Ambiente configurado</div></div>
+        <div style="color: var(--accent3); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📚</div><div style="font-size: 0.8rem; font-weight: 600;">Treinamento</div><div style="font-size: 0.7rem; color: var(--text3);">Capacitação da equipe</div></div>
+        <div style="color: var(--accent3); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">🎉</div><div style="font-size: 0.8rem; font-weight: 600;">Go-live</div><div style="font-size: 0.7rem; color: var(--text3);">Primeira entrega</div></div>
+        <div style="color: var(--accent3); font-size: 1.2rem;">→</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; text-align: center; min-width: 110px;"><div style="font-size: 1.2rem; margin-bottom: 6px;">📈</div><div style="font-size: 0.8rem; font-weight: 600;">Acompanhamento</div><div style="font-size: 0.7rem; color: var(--text3);">Sucesso do cliente</div></div>
+      </div>
+      <div class="ux-insight" style="margin-top: 1.5rem;">
+        <div class="ux-insight-label">KPIs monitorados neste processo</div>
+        <p>Time to Value · Tempo de Onboarding · CSAT de Onboarding · Taxa de Ativação · NPS após 30/60/90 dias</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPIs -->
+<section id="kpis" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Indicadores</div>
+      <h2>KPIs e <span class="text-gradient">Indicadores Estratégicos</span></h2>
+      <p class="lead">Entenda a diferença entre métricas, KPIs e indicadores, e saiba como utilizá-los para guiar decisões orientadas por dados.</p>
+    </div>
+
+    <div class="grid-4 fade-in" style="margin-bottom: 3rem;">
+      <div class="card">
+        <div class="card-icon" style="background: rgba(79,142,247,0.1); color: var(--accent);">📊</div>
+        <h4>Métrica</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.6;">Medição simples de qualquer dado quantitativo. Ex: número de bugs, quantidade de tickets.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(123,110,255,0.1); color: var(--accent2);">🎯</div>
+        <h4>KPI</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.6;">Key Performance Indicator — métrica vinculada a um objetivo estratégico com meta e prazo definidos.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(0,212,170,0.1); color: var(--accent3);">⚙️</div>
+        <h4>Indicador Operacional</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.6;">Monitora a eficiência do dia a dia. Ex: MTTR, SLA, taxa de bugs em produção.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(245,166,35,0.1); color: var(--accent5);">🏆</div>
+        <h4>Indicador Estratégico</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.6;">Mede resultados de negócio de longo prazo. Ex: NPS, churn, receita por usuário.</p>
+      </div>
+    </div>
+
+    <!-- KPI Tables by domain -->
+    <div class="fade-in">
+      <div class="tabset" role="tablist" aria-label="Tabelas de KPIs por área">
+        <button class="tab-btn active" role="tab" onclick="switchTab(event,'kpi-dev')">🚀 Desenvolvimento</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(event,'kpi-ops')">⚙️ Operações</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(event,'kpi-biz')">💼 Negócio</button>
+        <button class="tab-btn" role="tab" onclick="switchTab(event,'kpi-ux')">🎨 UX</button>
+      </div>
+
+      <div id="kpi-dev" class="tab-panel active">
+        <table class="kpi-table" role="table" aria-label="KPIs de Desenvolvimento">
+          <thead><tr><th>KPI</th><th>Descrição</th><th>Meta Referência</th><th>Categoria</th></tr></thead>
+          <tbody>
+            <tr><td class="kpi-name">Lead Time</td><td>Tempo do 1º commit até o deploy em produção</td><td>&lt; 1 semana (elite)</td><td><span class="kpi-badge badge-dev">Velocidade</span></td></tr>
+            <tr><td class="kpi-name">Cycle Time</td><td>Tempo do início do desenvolvimento até a conclusão</td><td>&lt; 2 dias (elite)</td><td><span class="kpi-badge badge-dev">Velocidade</span></td></tr>
+            <tr><td class="kpi-name">Deployment Frequency</td><td>Frequência de deploys em produção</td><td>Múltiplos/dia (elite)</td><td><span class="kpi-badge badge-dev">Entrega</span></td></tr>
+            <tr><td class="kpi-name">Change Failure Rate</td><td>% de deploys que causam incidentes</td><td>&lt; 5% (elite)</td><td><span class="kpi-badge badge-dev">Qualidade</span></td></tr>
+            <tr><td class="kpi-name">Cobertura de Testes</td><td>% do código coberto por testes automatizados</td><td>&gt; 80%</td><td><span class="kpi-badge badge-dev">Qualidade</span></td></tr>
+            <tr><td class="kpi-name">Bugs por Sprint</td><td>Quantidade de bugs críticos encontrados por sprint</td><td>Tendência decrescente</td><td><span class="kpi-badge badge-dev">Qualidade</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="kpi-ops" class="tab-panel">
+        <table class="kpi-table" role="table" aria-label="KPIs de Operações">
+          <thead><tr><th>KPI</th><th>Descrição</th><th>Meta Referência</th><th>Categoria</th></tr></thead>
+          <tbody>
+            <tr><td class="kpi-name">SLA de Disponibilidade</td><td>Uptime do serviço/sistema</td><td>99,9% (Three 9s)</td><td><span class="kpi-badge badge-ops">Disponibilidade</span></td></tr>
+            <tr><td class="kpi-name">MTTR</td><td>Mean Time To Recovery — tempo médio para restaurar serviço</td><td>&lt; 1 hora (crítico)</td><td><span class="kpi-badge badge-ops">Resiliência</span></td></tr>
+            <tr><td class="kpi-name">MTBF</td><td>Mean Time Between Failures — tempo médio entre falhas</td><td>Tendência crescente</td><td><span class="kpi-badge badge-ops">Resiliência</span></td></tr>
+            <tr><td class="kpi-name">First Call Resolution</td><td>% de chamados resolvidos no 1º contato</td><td>&gt; 70%</td><td><span class="kpi-badge badge-ops">Eficiência</span></td></tr>
+            <tr><td class="kpi-name">Backlog de Incidentes</td><td>Volume de incidentes abertos acima do prazo SLA</td><td>0 críticos vencidos</td><td><span class="kpi-badge badge-ops">SLA</span></td></tr>
+            <tr><td class="kpi-name">Taxa de Incidentes</td><td>Número de incidentes por mês por sistema</td><td>Tendência decrescente</td><td><span class="kpi-badge badge-ops">Estabilidade</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="kpi-biz" class="tab-panel">
+        <table class="kpi-table" role="table" aria-label="KPIs de Negócio">
+          <thead><tr><th>KPI</th><th>Descrição</th><th>Meta Referência</th><th>Categoria</th></tr></thead>
+          <tbody>
+            <tr><td class="kpi-name">NPS</td><td>Net Promoter Score — probabilidade de indicação</td><td>&gt; 50 (excelente)</td><td><span class="kpi-badge badge-biz">Lealdade</span></td></tr>
+            <tr><td class="kpi-name">CSAT</td><td>Customer Satisfaction Score — satisfação pós-interação</td><td>&gt; 85%</td><td><span class="kpi-badge badge-biz">Satisfação</span></td></tr>
+            <tr><td class="kpi-name">Churn Rate</td><td>Taxa de cancelamento de clientes no período</td><td>&lt; 2%/mês (SaaS)</td><td><span class="kpi-badge badge-biz">Retenção</span></td></tr>
+            <tr><td class="kpi-name">Retenção de Clientes</td><td>% de clientes que permanecem após X meses</td><td>&gt; 90% (12 meses)</td><td><span class="kpi-badge badge-biz">Retenção</span></td></tr>
+            <tr><td class="kpi-name">LTV</td><td>Lifetime Value — valor total gerado por cliente</td><td>LTV/CAC &gt; 3x</td><td><span class="kpi-badge badge-biz">Crescimento</span></td></tr>
+            <tr><td class="kpi-name">Time to Value</td><td>Tempo para o cliente obter valor do produto</td><td>Tendência decrescente</td><td><span class="kpi-badge badge-biz">Onboarding</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="kpi-ux" class="tab-panel">
+        <table class="kpi-table" role="table" aria-label="KPIs de UX">
+          <thead><tr><th>KPI</th><th>Descrição</th><th>Meta Referência</th><th>Categoria</th></tr></thead>
+          <tbody>
+            <tr><td class="kpi-name">Taxa de Conversão</td><td>% de usuários que completam a ação desejada</td><td>Depende do fluxo</td><td><span class="kpi-badge badge-ux">Conversão</span></td></tr>
+            <tr><td class="kpi-name">Taxa de Abandono</td><td>% de usuários que saem sem completar o fluxo</td><td>Tendência decrescente</td><td><span class="kpi-badge badge-ux">Engajamento</span></td></tr>
+            <tr><td class="kpi-name">Tempo para Tarefa</td><td>Segundos/minutos para o usuário concluir uma tarefa</td><td>Tendência decrescente</td><td><span class="kpi-badge badge-ux">Usabilidade</span></td></tr>
+            <tr><td class="kpi-name">SUS Score</td><td>System Usability Scale — percepção de usabilidade</td><td>&gt; 70 (boa) / &gt; 85 (excelente)</td><td><span class="kpi-badge badge-ux">Usabilidade</span></td></tr>
+            <tr><td class="kpi-name">Taxa de Erro</td><td>% de ações que resultam em erro do usuário</td><td>&lt; 5%</td><td><span class="kpi-badge badge-ux">Qualidade</span></td></tr>
+            <tr><td class="kpi-name">Engajamento DAU/MAU</td><td>Razão de usuários ativos diários/mensais</td><td>&gt; 20% (SaaS B2C)</td><td><span class="kpi-badge badge-ux">Retenção</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UX E QUALIDADE -->
+<section id="ux">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Experiência</div>
+      <h2>UX e <span class="text-gradient">Qualidade</span></h2>
+      <p class="lead">A experiência do usuário não é responsabilidade exclusiva do design. É um reflexo direto da qualidade dos processos, da tecnologia e dos dados que sustentam o produto.</p>
+    </div>
+
+    <div class="grid-2 fade-in" style="gap: 3rem; align-items: start; margin-bottom: 3rem;">
+      <div>
+        <h3 style="margin-bottom: 1.5rem;">Como UX Gera Valor para a Qualidade</h3>
+        <p style="color: var(--text2); line-height: 1.8; margin-bottom: 1rem;">
+          Quando falamos em qualidade de produto, tendemos a pensar em ausência de bugs. Mas um produto sem bugs ainda pode ter péssima qualidade se o usuário não conseguir usá-lo com facilidade ou eficiência.
+        </p>
+        <p style="color: var(--text2); line-height: 1.8; margin-bottom: 1.5rem;">
+          A UX Research fornece dados qualitativos que complementam as métricas quantitativas, revelando <em>por que</em> os usuários se comportam de determinada maneira — algo que os logs e dashboards sozinhos não conseguem explicar.
+        </p>
+        <div class="ux-insight">
+          <div class="ux-insight-label">Exemplo Prático</div>
+          <p>Um e-commerce viu sua taxa de abandono de carrinho em 72%. Os logs mostravam o problema (abandono na etapa de frete), mas só o teste de usabilidade revelou o <em>motivo</em>: o campo de CEP não tinha autoformatação, gerando frustração.</p>
+        </div>
+        <div class="ux-insight" style="border-color: var(--accent2); margin-top: 1rem;">
+          <div class="ux-insight-label" style="color: var(--accent2);">Ciclo de Feedback</div>
+          <p>KPIs identificam <em>o que</em> está errado → UX Research revela <em>por que</em> → Design e Engenharia corrigem → Novos KPIs medem o impacto → Melhoria Contínua.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 1.5rem;">Métodos de UX Research Aplicados à Qualidade</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">🎙️</div>
+            <div><strong style="font-size: 0.9rem;">Entrevistas com Usuários</strong><p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Insights profundos sobre motivações, dores e expectativas. Revelam o contexto que os dados não capturam.</p></div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">🖱️</div>
+            <div><strong style="font-size: 0.9rem;">Testes de Usabilidade</strong><p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Observação de usuários reais executando tarefas. Identifica pontos de atrito invisíveis para a equipe interna.</p></div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">📋</div>
+            <div><strong style="font-size: 0.9rem;">Pesquisas e Questionários (Surveys)</strong>
+              <p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Coleta estruturada de dados quantitativos e qualitativos em escala. Permitem ouvir muitos usuários ao mesmo tempo com custo baixo.</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">NPS — Net Promoter Score</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">CSAT — Satisfação do Cliente</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">CES — Esforço do Cliente</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">SUS — System Usability Scale</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">Pesquisa de Onboarding</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">Pesquisa de Churn</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">Pesquisa Pós-Atendimento</span>
+                <span style="font-size: 0.75rem; padding: 4px 10px; border-radius: 100px; background: rgba(255,107,107,0.1); color: var(--accent4); border: 1px solid rgba(255,107,107,0.2);">Pesquisa de Produto (PMF)</span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">🗺️</div>
+            <div><strong style="font-size: 0.9rem;">Customer Journey Mapping</strong><p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Visualização end-to-end da jornada, identificando momentos de deleite e de frustração em cada touchpoint.</p></div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">🔥</div>
+            <div><strong style="font-size: 0.9rem;">Heatmaps e Análise de Sessões</strong><p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Dados visuais de onde os usuários clicam, rolam e onde param. Complementam perfeitamente os KPIs quantitativos.</p></div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 16px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); transition: border-color var(--transition);" onmouseenter="this.style.borderColor='rgba(79,142,247,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+            <div style="font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;">⚖️</div>
+            <div><strong style="font-size: 0.9rem;">Testes A/B</strong><p style="font-size: 0.82rem; color: var(--text2); margin-top: 4px; line-height: 1.6;">Validação científica de hipóteses de melhoria. Une UX com dados quantitativos para decisões embasadas.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO TUDO SE CONECTA -->
+<section id="connection" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Integração</div>
+      <h2>Como Todas as Áreas <span class="text-gradient">se Conectam</span></h2>
+      <p class="lead">A qualidade moderna não é uma função isolada. É um ciclo contínuo que conecta processos, dados, experiência e melhoria em um fluxo coeso de valor.</p>
+    </div>
+
+    <div class="grid-2 fade-in" style="gap: 3rem; align-items: start;">
+      <div class="flow-container" role="list" aria-label="Ciclo de melhoria contínua">
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(79,142,247,0.1);">🗂️</div>
+          <div class="flow-step-content"><h4>1. Processos Documentados</h4><p>Fluxos mapeados, donos definidos, entradas e saídas claras para cada atividade</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(123,110,255,0.1);">▶️</div>
+          <div class="flow-step-content"><h4>2. Execução</h4><p>Equipes executam os processos seguindo os padrões estabelecidos e utilizando as ferramentas corretas</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(0,212,170,0.1);">📡</div>
+          <div class="flow-step-content"><h4>3. Coleta de Dados</h4><p>Logs, eventos, telemetria e feedback são coletados automaticamente em tempo real</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(245,166,35,0.1);">📊</div>
+          <div class="flow-step-content"><h4>4. KPIs e Dashboards</h4><p>Indicadores calculados e visualizados para facilitar a leitura do desempenho por todos os níveis</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(255,107,107,0.1);">🔍</div>
+          <div class="flow-step-content"><h4>5. Análise e UX Research</h4><p>Dados quantitativos combinados com pesquisa qualitativa revelam problemas e oportunidades</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(123,110,255,0.1);">🎯</div>
+          <div class="flow-step-content"><h4>6. Plano de Ação</h4><p>Priorização de melhorias baseada em impacto e esforço, com responsáveis e prazos definidos</p></div>
+        </div>
+        <div class="flow-connector" aria-hidden="true"></div>
+        <div class="flow-step" style="border-color: rgba(0,212,170,0.3); background: rgba(0,212,170,0.04);" role="listitem">
+          <div class="flow-step-icon" style="background: rgba(0,212,170,0.15);">🔄</div>
+          <div class="flow-step-content"><h4>7. Melhoria Contínua</h4><p>Ciclo recomeça com processos aprimorados, gerando melhor experiência e maior eficiência</p></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <h3>Princípios da Integração</h3>
+        <div class="card" style="border-left: 3px solid var(--accent);">
+          <h4 style="margin-bottom: 8px;">🔗 Visibilidade Ponta a Ponta</h4>
+          <p style="font-size: 0.88rem; color: var(--text2); line-height: 1.7;">Todos os processos devem ser visíveis e mensuráveis. O que não é medido não pode ser melhorado. Dashboards integrados permitem que gestores, analistas e times de produto tomem decisões baseadas na mesma fonte de verdade.</p>
+        </div>
+        <div class="card" style="border-left: 3px solid var(--accent2);">
+          <h4 style="margin-bottom: 8px;">🤝 Colaboração entre Áreas</h4>
+          <p style="font-size: 0.88rem; color: var(--text2); line-height: 1.7;">QA, Produto, UX, Engenharia e Operações precisam compartilhar dados e objetivos. Silos de informação são o maior inimigo da qualidade integrada.</p>
+        </div>
+        <div class="card" style="border-left: 3px solid var(--accent3);">
+          <h4 style="margin-bottom: 8px;">📐 Padrões e Governança</h4>
+          <p style="font-size: 0.88rem; color: var(--text2); line-height: 1.7;">Processos sem padronização geram variabilidade e imprevisibilidade. A governança garante que os padrões sejam seguidos e que as melhorias sejam sustentáveis no longo prazo.</p>
+        </div>
+        <div class="card" style="border-left: 3px solid var(--accent5);">
+          <h4 style="margin-bottom: 8px;">⚡ Velocidade e Qualidade</h4>
+          <p style="font-size: 0.88rem; color: var(--text2); line-height: 1.7;">Com as práticas certas, velocidade e qualidade não são opostos. Automação, integração contínua e qualidade embutida no processo permitem entregar mais rápido com maior confiabilidade.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOVERNANÇA -->
+<section id="governance">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Governança</div>
+      <h2>Governança da <span class="text-gradient">Qualidade</span></h2>
+      <p class="lead">A governança define as estruturas, políticas e responsabilidades que garantem que a qualidade seja sustentável e alinhada aos objetivos estratégicos da organização.</p>
+    </div>
+
+    <div class="grid-3 fade-in" style="margin-bottom: 3rem;">
+      <div class="card">
+        <div class="card-icon" style="background: rgba(79,142,247,0.1); font-size: 1.5rem;">👥</div>
+        <h4>Papéis e Responsabilidades</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">Dono do Processo, Analista de Qualidade, Quality Lead, Product Owner e Executivo Patrocinador — cada um com responsabilidades claras no ciclo de qualidade.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(0,212,170,0.1); font-size: 1.5rem;">📈</div>
+        <h4>Gestão por Indicadores</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">Reuniões de análise crítica de KPIs em cadência definida: operacional (semanal), tática (mensal) e estratégica (trimestral) para acompanhar tendências e tomar ações.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(255,107,107,0.1); font-size: 1.5rem;">⚠️</div>
+        <h4>Gestão de Riscos</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">Identificação, avaliação e mitigação de riscos de processo, tecnológicos e de compliance. Matriz de riscos atualizada continuamente.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(123,110,255,0.1); font-size: 1.5rem;">✅</div>
+        <h4>Compliance e Auditorias</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">Auditorias internas e externas garantem aderência aos padrões. ISO 9001, SOC 2, LGPD e normas setoriais exigem evidências documentadas de qualidade.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(245,166,35,0.1); font-size: 1.5rem;">📋</div>
+        <h4>Padronização</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">SOPs (Standard Operating Procedures), POPs e runbooks documentam o conhecimento e garantem que qualquer pessoa execute o processo corretamente.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(0,212,170,0.1); font-size: 1.5rem;">🔄</div>
+        <h4>Melhoria Contínua</h4>
+        <p style="font-size: 0.85rem; color: var(--text2); margin-top: 8px; line-height: 1.7;">PDCA (Plan-Do-Check-Act), retrospectivas Agile e Kaizen garantem que a organização aprenda e evolua sistematicamente com cada ciclo de entrega.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom: 1.5rem;" class="fade-in">Frameworks de Qualidade e Governança</h3>
+    <div class="framework-grid fade-in">
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent);">ITIL</div>
+        <div class="framework-full">Information Technology Infrastructure Library</div>
+        <div class="framework-desc">Conjunto de práticas para gerenciamento de serviços de TI. Foco em alinhamento entre TI e negócio, com processos de gerenciamento de incidentes, problemas, mudanças e nível de serviço.</div>
+      </div>
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent2);">COBIT</div>
+        <div class="framework-full">Control Objectives for Information Technologies</div>
+        <div class="framework-desc">Framework de governança e gestão de TI para organizações. Define objetivos de controle e práticas de auditoria, essencial para compliance e gestão de riscos de TI.</div>
+      </div>
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent3);">Lean</div>
+        <div class="framework-full">Lean Manufacturing / Lean IT</div>
+        <div class="framework-desc">Filosofia de eliminação de desperdícios e maximização de valor. Em TI: eliminar filas, retrabalho, esperas e funcionalidades desnecessárias. Princípio do fluxo contínuo.</div>
+      </div>
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent5);">Six Sigma</div>
+        <div class="framework-full">DMAIC — Define, Measure, Analyze, Improve, Control</div>
+        <div class="framework-desc">Metodologia data-driven para redução de variabilidade e defeitos. Em TI: aplicado para reduzir bugs, falhas de SLA e inconsistências de processo com rigor estatístico.</div>
+      </div>
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent4);">Agile</div>
+        <div class="framework-full">Manifesto Ágil — Scrum, Kanban, SAFe</div>
+        <div class="framework-desc">Entrega iterativa e incremental com foco em colaboração e adaptação. QA integrado ao ciclo de desenvolvimento — qualidade não é etapa final, mas parte de cada sprint.</div>
+      </div>
+      <div class="framework-card">
+        <div class="framework-name" style="color: var(--accent4);">Design Thinking</div>
+        <div class="framework-full">Empatizar · Definir · Idear · Prototipar · Testar</div>
+        <div class="framework-desc">Metodologia de inovação centrada no ser humano que resolve problemas complexos partindo da empatia com o usuário. Aplicada na governança da qualidade para redesenhar processos, serviços e produtos com foco nas necessidades reais — não em suposições internas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Dashboard</div>
+      <h2>Dashboard <span class="text-gradient">Executivo</span></h2>
+      <p class="lead">Visão consolidada dos principais indicadores de qualidade — do produto à experiência do usuário, em tempo real.</p>
+    </div>
+
+    <div class="metric-cards fade-in">
+      <div class="metric-card m-green">
+        <div class="metric-label">NPS</div>
+        <div class="metric-value" style="color: var(--accent3);">68</div>
+        <div class="metric-delta delta-up">↑ +5 pts vs. mês anterior</div>
+      </div>
+      <div class="metric-card m-blue">
+        <div class="metric-label">SLA de Disponibilidade</div>
+        <div class="metric-value" style="color: var(--accent);">99,7%</div>
+        <div class="metric-delta delta-up">↑ Meta: 99,5%</div>
+      </div>
+      <div class="metric-card m-purple">
+        <div class="metric-label">Lead Time</div>
+        <div class="metric-value" style="color: var(--accent2);">3,2d</div>
+        <div class="metric-delta delta-up">↓ Redução de 1,4 dias</div>
+      </div>
+      <div class="metric-card m-red">
+        <div class="metric-label">Bugs Críticos em Prod.</div>
+        <div class="metric-value" style="color: var(--accent4);">2</div>
+        <div class="metric-delta delta-up">↓ vs. 7 no mês anterior</div>
+      </div>
+      <div class="metric-card m-teal">
+        <div class="metric-label">MTTR</div>
+        <div class="metric-value" style="color: #00cec9;">47min</div>
+        <div class="metric-delta delta-up">↓ Meta: &lt; 60min ✓</div>
+      </div>
+      <div class="metric-card m-yellow">
+        <div class="metric-label">Taxa de Conversão</div>
+        <div class="metric-value" style="color: var(--accent5);">3,8%</div>
+        <div class="metric-delta delta-up">↑ +0,6% vs. mês anterior</div>
+      </div>
+    </div>
+
+    <div class="charts-grid fade-in">
+      <div class="chart-wrap">
+        <div class="chart-title">NPS e CSAT — Evolução Mensal</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-size: 12px; color: var(--text2);">
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 3px; background: #4f8ef7; border-radius: 2px; display: inline-block;"></span>NPS</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 3px; background: #00d4aa; border-radius: 2px; display: inline-block; border-top: 2px dashed #00d4aa; background: none;"></span>CSAT %</span>
+        </div>
+        <div style="position: relative; height: 240px;">
+          <canvas id="npsChart" role="img" aria-label="Gráfico de linha mostrando evolução do NPS e CSAT ao longo de 6 meses">NPS variou de 52 a 68, CSAT de 79% a 87% nos últimos 6 meses.</canvas>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-title">KPIs de Produto — Mês Atual</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-size: 12px; color: var(--text2);">
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #4f8ef7; display: inline-block;"></span>Realizado</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 2px; background: rgba(79,142,247,0.2); display: inline-block;"></span>Meta</span>
+        </div>
+        <div style="position: relative; height: 240px;">
+          <canvas id="kpiChart" role="img" aria-label="Gráfico de barras mostrando KPIs de produto versus meta">Deploy Freq: 12 (meta 10), Cobertura: 78% (meta 80%), MTTR: 47min (meta 60min).</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.5rem;" class="fade-in">
+      <div class="chart-wrap">
+        <div class="chart-title">Tendência de Bugs por Severidade — Últimas 8 Semanas</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-size: 12px; color: var(--text2);">
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #ff6b6b; display: inline-block;"></span>Críticos</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #f5a623; display: inline-block;"></span>Altos</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 2px; background: #4f8ef7; display: inline-block;"></span>Médios</span>
+        </div>
+        <div style="position: relative; height: 200px;">
+          <canvas id="bugsChart" role="img" aria-label="Gráfico de linha mostrando tendência de bugs nas últimas 8 semanas">Bugs críticos caíram de 9 para 2. Bugs altos de 18 para 8. Bugs médios estáveis em torno de 24.</canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Implementação</div>
+      <h2>Roadmap de <span class="text-gradient">Implantação</span></h2>
+      <p class="lead">Um guia prático para implantar um programa de qualidade integrado, do mapeamento inicial ao ciclo de melhoria contínua.</p>
+    </div>
+
+    <div class="roadmap fade-in" role="list" aria-label="Fases de implantação do programa de qualidade">
+      <div class="roadmap-item" role="listitem">
+        <div class="roadmap-dot">1</div>
+        <div class="roadmap-phase">Fase 1</div>
+        <div class="roadmap-title">Mapeamento de Processos</div>
+        <div class="roadmap-desc">
+          Levantamento e documentação de todos os processos críticos da área de TI. Identificação de donos de processo, entradas, saídas e pontos de dor. Criação de fluxogramas BPMN e análise SIPOC para os processos prioritários. Resultado: catálogo de processos com gaps mapeados.
+        </div>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">BPM</span>
+          <span class="roadmap-tag">BPMN</span>
+          <span class="roadmap-tag">SIPOC</span>
+          <span class="roadmap-tag">Workshops</span>
+          <span class="roadmap-tag">Entrevistas</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item" role="listitem">
+        <div class="roadmap-dot">2</div>
+        <div class="roadmap-phase">Fase 2</div>
+        <div class="roadmap-title">Definição de Indicadores</div>
+        <div class="roadmap-desc">
+          Seleção dos KPIs estratégicos, táticos e operacionais alinhados aos objetivos de negócio. Definição de metas, frequência de medição e responsáveis por cada indicador. Criação do dicionário de KPIs com fórmulas de cálculo e fontes de dados. Resultado: árvore de indicadores aprovada pela liderança.
+        </div>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">KPIs</span>
+          <span class="roadmap-tag">OKRs</span>
+          <span class="roadmap-tag">Balanced Scorecard</span>
+          <span class="roadmap-tag">Fontes de Dados</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item" role="listitem">
+        <div class="roadmap-dot">3</div>
+        <div class="roadmap-phase">Fase 3</div>
+        <div class="roadmap-title">Implantação de Dashboards</div>
+        <div class="roadmap-desc">
+          Construção dos dashboards operacional, gerencial e executivo com as ferramentas de BI escolhidas. Integração com fontes de dados (CRM, ITSM, repositórios de código, ferramentas de monitoramento). Configuração de alertas automáticos e relatórios periódicos. Treinamento das equipes. Resultado: dashboards em produção com dados confiáveis.
+        </div>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">Power BI</span>
+          <span class="roadmap-tag">Grafana</span>
+          <span class="roadmap-tag">Tableau</span>
+          <span class="roadmap-tag">Alertas</span>
+          <span class="roadmap-tag">SLAs</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item" role="listitem">
+        <div class="roadmap-dot">4</div>
+        <div class="roadmap-phase">Fase 4</div>
+        <div class="roadmap-title">Medição da Experiência do Usuário</div>
+        <div class="roadmap-desc">
+          Implantação de mecanismos de coleta de feedback (NPS, CSAT, CES). Realização de pesquisas qualitativas: entrevistas, testes de usabilidade e mapeamento de jornada. Integração de ferramentas de análise comportamental (heatmaps, gravação de sessões). Resultado: baseline de experiência estabelecido com planos de melhoria.
+        </div>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">NPS</span>
+          <span class="roadmap-tag">CSAT</span>
+          <span class="roadmap-tag">UX Research</span>
+          <span class="roadmap-tag">Heatmaps</span>
+          <span class="roadmap-tag">Jornada</span>
+        </div>
+      </div>
+
+      <div class="roadmap-item" style="padding-bottom: 0;" role="listitem">
+        <div class="roadmap-dot">5</div>
+        <div class="roadmap-phase">Fase 5</div>
+        <div class="roadmap-title">Ciclo de Melhoria Contínua</div>
+        <div class="roadmap-desc">
+          Cadência de reuniões de análise crítica de KPIs em todos os níveis. Retrospectivas periódicas para identificar oportunidades de melhoria. Projetos Kaizen para eliminar desperdícios identificados. Atualização contínua de processos, indicadores e estratégias de UX. Resultado: organização em aprendizado contínuo, melhorando iterativamente.
+        </div>
+        <div class="roadmap-tags">
+          <span class="roadmap-tag">PDCA</span>
+          <span class="roadmap-tag">Kaizen</span>
+          <span class="roadmap-tag">Lean</span>
+          <span class="roadmap-tag">Retrospectivas</span>
+          <span class="roadmap-tag">Review Mensal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASOS DE USO -->
+<section id="use-cases">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-tag">Casos de Uso</div>
+      <h2>Qualidade na <span class="text-gradient">Prática</span></h2>
+      <p class="lead">Como a qualidade integrada se manifesta em diferentes contextos de negócio — do e-commerce ao banco digital.</p>
+    </div>
+
+    <div class="grid-3 fade-in" style="margin-bottom: 1.5rem;">
+      <!-- E-commerce -->
+      <div class="usecase-card">
+        <div class="usecase-header">
+          <div class="usecase-icon" style="background: rgba(255,107,107,0.1);">🛒</div>
+          <div class="usecase-meta">
+            <span>Segmento</span>
+            <h4>E-commerce</h4>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem;">A qualidade foca em eliminar fricção na jornada de compra, garantir disponibilidade nos picos (Black Friday) e converter abandono de carrinho em receita.</p>
+        <div class="usecase-kpis">
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Taxa de Conversão</span><span class="usecase-kpi-val">3,8%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Abandono de Carrinho</span><span class="usecase-kpi-val">68%→54%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Disponibilidade</span><span class="usecase-kpi-val">99,9%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">NPS</span><span class="usecase-kpi-val">+62</span></div>
+        </div>
+      </div>
+
+      <!-- Banco Digital -->
+      <div class="usecase-card">
+        <div class="usecase-header">
+          <div class="usecase-icon" style="background: rgba(79,142,247,0.1);">🏦</div>
+          <div class="usecase-meta">
+            <span>Segmento</span>
+            <h4>Banco Digital</h4>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem;">Compliance, segurança e disponibilidade são críticos. A qualidade integra regulação (Bacen, PCI-DSS) com experiência do usuário e resiliência operacional.</p>
+        <div class="usecase-kpis">
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Disponibilidade App</span><span class="usecase-kpi-val">99,99%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Tempo Transação</span><span class="usecase-kpi-val">&lt; 1,2s</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">CSAT</span><span class="usecase-kpi-val">91%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">MTTR Crítico</span><span class="usecase-kpi-val">12min</span></div>
+        </div>
+      </div>
+
+      <!-- SaaS B2B -->
+      <div class="usecase-card">
+        <div class="usecase-header">
+          <div class="usecase-icon" style="background: rgba(123,110,255,0.1);">☁️</div>
+          <div class="usecase-meta">
+            <span>Segmento</span>
+            <h4>SaaS B2B</h4>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem;">A qualidade garante que o produto evolua sem quebrar funcionalidades existentes, que o onboarding seja rápido e que os clientes renovem o contrato.</p>
+        <div class="usecase-kpis">
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Churn Mensal</span><span class="usecase-kpi-val">1,2%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Time to Value</span><span class="usecase-kpi-val">3 dias</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Deploy Freq.</span><span class="usecase-kpi-val">2x/dia</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">NPS</span><span class="usecase-kpi-val">+54</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 fade-in">
+      <!-- Service Desk -->
+      <div class="usecase-card">
+        <div class="usecase-header">
+          <div class="usecase-icon" style="background: rgba(0,212,170,0.1);">🎧</div>
+          <div class="usecase-meta">
+            <span>Segmento</span>
+            <h4>Service Desk / ITSM</h4>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem;">Qualidade em atendimento significa resolver rápido, na primeira chamada, com satisfação do usuário. Processos ITIL estruturados e KPIs bem definidos são a base.</p>
+        <div class="usecase-kpis">
+          <div class="usecase-kpi"><span class="usecase-kpi-label">First Call Resolution</span><span class="usecase-kpi-val">74%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">MTTR Incidentes</span><span class="usecase-kpi-val">42min</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">SLA Adherence</span><span class="usecase-kpi-val">96,3%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">CSAT</span><span class="usecase-kpi-val">88%</span></div>
+        </div>
+      </div>
+
+      <!-- App Mobile -->
+      <div class="usecase-card">
+        <div class="usecase-header">
+          <div class="usecase-icon" style="background: rgba(245,166,35,0.1);">📱</div>
+          <div class="usecase-meta">
+            <span>Segmento</span>
+            <h4>Aplicativo Mobile</h4>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem;">Performance, usabilidade e engajamento determinam o sucesso. A qualidade monitora crash rate, ANR, reviews na loja e comportamento real dos usuários.</p>
+        <div class="usecase-kpis">
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Crash-free Rate</span><span class="usecase-kpi-val">99,4%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Tempo de Carga</span><span class="usecase-kpi-val">&lt; 2s</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">DAU/MAU</span><span class="usecase-kpi-val">34%</span></div>
+          <div class="usecase-kpi"><span class="usecase-kpi-label">Rating na Loja</span><span class="usecase-kpi-val">4,6 ⭐</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSÃO -->
+<section id="conclusion">
+  <div class="container" style="text-align: center; max-width: 860px;">
+    <div class="fade-in">
+      <div class="section-tag" style="justify-content: center; display: inline-flex;">Síntese</div>
+      <h2 style="margin-top: 1rem; margin-bottom: 1.5rem;">
+        Qualidade Moderna é <span class="text-gradient">Estratégia</span>,<br>não apenas Testes
+      </h2>
+      <p class="lead" style="margin: 0 auto; text-align: center;">
+        A Qualidade em TI contemporânea transcende os limites dos testes de software. Ela é o elo estratégico que une processos, pessoas, tecnologia e dados para gerar resultados reais e sustentáveis.
+      </p>
+
+      <div class="conclusion-pillars">
+        <div class="conclusion-pill">🗂️ Processos</div>
+        <div class="conclusion-pill">👥 Pessoas</div>
+        <div class="conclusion-pill">💻 Tecnologia</div>
+        <div class="conclusion-pill">🎨 UX</div>
+        <div class="conclusion-pill">📊 Dados</div>
+        <div class="conclusion-pill">⚖️ Governança</div>
+      </div>
+
+      <div class="grid-3" style="text-align: left; margin-top: 3rem; gap: 1rem;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center;">
+          <div style="font-size: 2rem; margin-bottom: 8px;">⚡</div>
+          <h4 style="margin-bottom: 6px;">Eficiência Operacional</h4>
+          <p style="font-size: 0.82rem; color: var(--text2); line-height: 1.6;">Processos otimizados e métricas claras eliminam desperdícios e aumentam a produtividade</p>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center;">
+          <div style="font-size: 2rem; margin-bottom: 8px;">😊</div>
+          <h4 style="margin-bottom: 6px;">Satisfação do Usuário</h4>
+          <p style="font-size: 0.82rem; color: var(--text2); line-height: 1.6;">UX integrada à qualidade garante produtos que as pessoas realmente amam usar</p>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center;">
+          <div style="font-size: 2rem; margin-bottom: 8px;">📈</div>
+          <h4 style="margin-bottom: 6px;">Resultados de Negócio</h4>
+          <p style="font-size: 0.82rem; color: var(--text2); line-height: 1.6;">Qualidade percebida gera retenção, NPS alto e vantagem competitiva sustentável</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 3rem; padding: 2.5rem; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg);">
+        <p style="font-size: 1.1rem; color: var(--text); line-height: 1.8; font-style: italic;">
+          "Qualidade não é um departamento ou uma fase do projeto. É uma cultura que permeia cada decisão, cada processo e cada entrega — do código ao cliente."
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+      <svg width="160" height="36" viewBox="0 0 200 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4"  y="26" width="8" height="14" rx="2" fill="#4f8ef7" opacity="0.4"/>
+        <rect x="15" y="18" width="8" height="22" rx="2" fill="#4f8ef7" opacity="0.65"/>
+        <rect x="26" y="8"  width="8" height="32" rx="2" fill="#4f8ef7"/>
+        <line x1="4" y1="40" x2="38" y2="40" stroke="#4f8ef7" stroke-width="1" opacity="0.3"/>
+        <text x="48" y="22" font-family="Syne,sans-serif" font-size="16" font-weight="800" fill="#4f8ef7" letter-spacing="0.5">QA Strategy</text>
+        <text x="48" y="36" font-family="DM Sans,sans-serif" font-size="9" fill="#5f6880" letter-spacing="1.5">QUALIDADE EM TI</text>
+      </svg>
+    </div>
+    <p class="footer-text">Framework de Qualidade em TI — Processos · KPIs · UX · Governança · Melhoria Contínua</p>
+    <p class="footer-text" style="margin-top: 8px;">Conteúdo educativo e estratégico para gestores, analistas e equipes de tecnologia</p>
+    <p class="footer-text" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">Material elaborado por <strong style="color: var(--text2); font-weight: 600;">Micaela Teófilo de França</strong></p>
+  </div>
+</footer>
+
+<script>
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  if (html.getAttribute('data-theme') === 'light') {
+    html.removeAttribute('data-theme');
+  } else {
+    html.setAttribute('data-theme', 'light');
+  }
+  renderCharts();
+}
+
+// Tab switching
+function switchTab(event, targetId) {
+  const btn = event.target;
+  const tabset = btn.closest('.tabset');
+  tabset.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+
+  const allPanels = document.querySelectorAll('.tab-panel');
+  allPanels.forEach(p => p.classList.remove('active'));
+  document.getElementById(targetId).classList.add('active');
+}
+
+// Fade in on scroll
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+fadeEls.forEach(el => observer.observe(el));
+
+// Charts
+let chartInstances = {};
+
+function getColors() {
+  const isDark = !document.documentElement.hasAttribute('data-theme');
+  return {
+    text: isDark ? '#9ba4bc' : '#374151',
+    grid: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+    surface: isDark ? '#1a2035' : '#ffffff',
+    accent: '#4f8ef7',
+    green: '#00d4aa',
+    purple: '#7b6eff',
+    red: '#ff6b6b',
+    yellow: '#f5a623',
+  };
+}
+
+function renderCharts() {
+  Object.values(chartInstances).forEach(c => c.destroy());
+  chartInstances = {};
+  const c = getColors();
+
+  const baseOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } },
+      y: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } }
+    }
+  };
+
+  // NPS Chart
+  const npsCtx = document.getElementById('npsChart');
+  if (npsCtx) {
+    chartInstances.nps = new Chart(npsCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+        datasets: [
+          {
+            label: 'NPS',
+            data: [52, 55, 58, 61, 63, 68],
+            borderColor: c.accent,
+            backgroundColor: 'rgba(79,142,247,0.06)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: c.accent,
+            pointRadius: 4,
+          },
+          {
+            label: 'CSAT %',
+            data: [79, 81, 83, 84, 86, 87],
+            borderColor: c.green,
+            borderWidth: 2.5,
+            fill: false,
+            tension: 0.4,
+            pointBackgroundColor: c.green,
+            pointRadius: 4,
+            borderDash: [5, 4],
+          }
+        ]
+      },
+      options: { ...baseOpts, scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 40, max: 100 } } }
+    });
+  }
+
+  // KPI Bar Chart
+  const kpiCtx = document.getElementById('kpiChart');
+  if (kpiCtx) {
+    chartInstances.kpi = new Chart(kpiCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Deploys/sem', 'Cobertura %', 'FCR %', 'SLA %'],
+        datasets: [
+          {
+            label: 'Realizado',
+            data: [12, 78, 74, 99.7],
+            backgroundColor: 'rgba(79,142,247,0.7)',
+            borderRadius: 6,
+            borderSkipped: false,
+          },
+          {
+            label: 'Meta',
+            data: [10, 80, 70, 99.5],
+            backgroundColor: 'rgba(79,142,247,0.18)',
+            borderRadius: 6,
+            borderSkipped: false,
+          }
+        ]
+      },
+      options: { ...baseOpts, scales: { ...baseOpts.scales, x: { ...baseOpts.scales.x, ticks: { ...baseOpts.scales.x.ticks, autoSkip: false } } } }
+    });
+  }
+
+  // Bugs Chart
+  const bugsCtx = document.getElementById('bugsChart');
+  if (bugsCtx) {
+    chartInstances.bugs = new Chart(bugsCtx, {
+      type: 'line',
+      data: {
+        labels: ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'],
+        datasets: [
+          {
+            label: 'Críticos',
+            data: [9, 8, 6, 5, 4, 3, 2, 2],
+            borderColor: c.red,
+            backgroundColor: 'rgba(255,107,107,0.07)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: c.red,
+            pointRadius: 4,
+          },
+          {
+            label: 'Altos',
+            data: [18, 16, 14, 12, 11, 10, 9, 8],
+            borderColor: c.yellow,
+            backgroundColor: 'rgba(245,166,35,0.07)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: c.yellow,
+            pointRadius: 4,
+          },
+          {
+            label: 'Médios',
+            data: [26, 24, 23, 25, 22, 24, 23, 24],
+            borderColor: c.accent,
+            backgroundColor: 'rgba(79,142,247,0.05)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: c.accent,
+            pointRadius: 4,
+          }
+        ]
+      },
+      options: baseOpts
+    });
+  }
+}
+
+renderCharts();
+</script>
+</body>
+</html>
